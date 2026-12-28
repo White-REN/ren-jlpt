@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JLPT N2 真题 · 历史记录与错题索引</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('runjp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<style>
+:root{
+  --red:#e60012; --red-soft:#ffe9ea;
+  --bg:#eef0f3; --card:#ffffff; --soft:#f5f6f8;
+  --text:#1d1d1f; --muted:#6f7078; --line:rgba(0,0,0,.08);
+  --shadow:0 10px 30px rgba(20,20,30,.07);
+  --ok:#1d7a46; --ok-bg:#e6f4ec; --warn:#9a5b00; --warn-bg:#fff2d9;
+  --track:#e6e8ec;
+  --c-vocab:#e60012; --c-reading:#e08a1e; --c-listening:#2f7fe0;
+}
+html[data-theme="dark"]{
+  --red:#ff3b47; --red-soft:#3a2326;
+  --bg:#16171a; --card:#202228; --soft:#2a2d34;
+  --text:#e9eaee; --muted:#9a9fab; --line:rgba(255,255,255,.10);
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --ok:#63d18d; --ok-bg:#1f3328; --warn:#ffc266; --warn-bg:#3d3220;
+  --track:#2e323a;
+  --c-vocab:#ff3b47; --c-reading:#ffb454; --c-listening:#6aa9ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased; transition:background .2s,color .2s;
+}
+header{
+  position:sticky;top:0;z-index:50;height:58px;display:flex;align-items:center;gap:12px;
+  padding:0 18px;background:var(--card);border-bottom:1px solid var(--line);
+}
+.logo{width:32px;height:32px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
+.brand{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:17px;letter-spacing:-.2px}
+.brand small{font-weight:500;font-size:12px;color:var(--muted);letter-spacing:0}
+.spacer{flex:1}
+.hbtn{
+  border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:13px;
+  padding:8px 14px;border-radius:999px;cursor:pointer;transition:.15s;text-decoration:none;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+}
+.hbtn:hover{border-color:var(--red);color:var(--red)}
+main{max-width:1120px;margin:0 auto;padding:26px 18px 70px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 2px 18px}
+.hero h1{font-size:26px;margin:0;letter-spacing:-.3px}
+.hero h1 i{font-style:normal;background:var(--red);color:#fff;border-radius:8px;padding:2px 9px;font-size:15px;margin-right:8px;vertical-align:2px}
+.hero p{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.8;max-width:820px}
+.hero code,.empty code{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:12px}
+.srcbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.btn{border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--red);color:var(--red)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{color:#fff;opacity:.92}
+.btn[hidden]{display:none}
+.srcstat{font-size:12px;color:var(--muted);margin-left:auto;line-height:1.6}
+.tipbar{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:10px 14px;font-size:12.5px;line-height:1.7;margin-bottom:14px;font-weight:600}
+.tipbar code{background:var(--card);border-radius:5px;padding:1px 5px;font-size:12px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:20px;padding:26px 24px;color:var(--muted);font-size:13.5px;line-height:1.95;box-shadow:var(--shadow)}
+.empty b{color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.st-k{font-size:12px;color:var(--muted);font-weight:600}
+.st-v{font-size:22px;font-weight:800;letter-spacing:-.3px;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.st-s{font-size:11.5px;color:var(--muted);line-height:1.5}
+.panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:860px){.panel-grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;box-shadow:var(--shadow);margin-bottom:12px;min-width:0}
+.panel.wide{grid-column:1/-1}
+.panel h3{margin:0 0 10px;font-size:15px;font-weight:800}
+.panel h3 small{font-weight:500;color:var(--muted);font-size:12px;margin-left:6px}
+.panel-sub{font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.6}
+.hint{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}
+.hint.ok-hint{color:var(--ok);font-weight:600}
+.donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.donut{width:150px;height:150px;flex:none}
+.d-track{fill:none;stroke:var(--track)}
+.d-seg{fill:none}
+.d-val{font-size:24px;font-weight:800;fill:var(--text);font-variant-numeric:tabular-nums}
+.d-sub{font-size:10px;fill:var(--muted)}
+.legend2{flex:1;min-width:150px;display:flex;flex-direction:column;gap:8px}
+.lg{display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.4;flex-wrap:wrap}
+.lg .dot{width:10px;height:10px;border-radius:3px;flex:none}
+.lg-l{min-width:52px;font-weight:600}
+.lg b{font-variant-numeric:tabular-nums}
+.lg-p{color:var(--muted);font-size:11.5px}
+.bars{width:100%;height:auto;display:block}
+.bars .grid{stroke:var(--track);stroke-width:1}
+.bars .grid.goal{stroke:var(--red);stroke-dasharray:4 4;stroke-width:1.2;opacity:.7}
+.bars .axis{font-size:10px;fill:var(--muted)}
+.bars .goal-t{fill:var(--red)}
+.bars .bar{fill:var(--red);opacity:.88}
+.bars .bar.okb{fill:#2e9d5b}
+.bars .barv{font-size:10px;fill:var(--text);font-weight:700}
+.tblwrap{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{position:sticky;top:0;background:var(--soft);color:var(--muted);font-size:11.5px;font-weight:700;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl .sub{color:var(--muted);font-size:11px}
+tr.rec{cursor:pointer}
+tr.rec:hover td{background:var(--soft)}
+tr.rec.sel td{background:var(--red);color:#fff}
+tr.rec.sel td .sub{color:#fff}
+tr.rec.sel td .pill{background:#fff;color:var(--red);border-color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.chips-k{font-size:12px;color:var(--muted);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer}
+.chip:hover{border-color:var(--red);color:var(--red)}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.off{background:var(--soft);color:var(--muted);border-color:var(--line)}
+.pill.ng{background:var(--red-soft);color:var(--red)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.blank{display:inline-block;background:var(--soft);border:1px dashed var(--muted);border-radius:6px;padding:0 6px;font-size:11.5px;color:var(--muted)}
+.cnt{color:var(--red);font-variant-numeric:tabular-nums}
+.meta-t{font-size:12.5px;color:var(--muted);margin-left:8px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-height:1.8}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">N2</div>
+  <div class="brand">历史记录 <small>自动存档 · 错题索引</small></div>
+  <div class="spacer"></div>
+  <a class="hbtn" href="../index.html">← 模拟考列表</a>
+  <button class="hbtn" id="themeBtn">深色</button>
+</header>
+<main>
+  <div class="hero">
+    <div>
+      <h1><i>N2</i>做题历史 · 错题索引</h1>
+      <p>存档固定放在 <code>quiz/history</code> 文件夹。<b>打开的文件夹</b>里的成绩 JSON（只读，不会修改文件）、<b>手动拖入</b>的 JSON、<b>浏览器存档</b>（localStorage，自动读取）三处自动去重合并。考卷页完整交卷时会自动保存一份 JSON 到 <code>quiz/history</code>，回到这里点「重新读取」即可看到。</p>
+    </div>
+  </div>
+
+  <div class="srcbar">
+    <button class="btn red" id="openBtn" title="只读打开 quiz/history 文件夹（默认定位到上次的文件夹），不会修改其中的文件">打开文件夹</button>
+    <button class="btn" id="reloadBtn">重新读取</button>
+    <input type="file" id="dirInput" webkitdirectory multiple hidden>
+    <span class="srcstat" id="srcstat"></span>
+  </div>
+  <div class="tipbar" id="tipbar" style="display:none">现在看到的记录来自<b>浏览器存档</b>：换浏览器、无痕窗口或清除浏览器数据后会看不到。到考卷页完整交卷一次（按提示选择并授权 <code>quiz/history</code>），成绩会自动存成文件到这里；也可以把下载的 JSON 放进 <code>quiz/history</code> 再点「打开文件夹」。</div>
+
+  <div class="empty" id="empty">
+    <b>还没有做题记录。</b><br>
+    1. 在模拟考页<b>完整做完</b>（三科全部题目作答）交卷时，会提示选择一次 <code>quiz/history</code> 文件夹并允许访问——之后每次完整交卷都会自动把成绩保存成 JSON 到这里（如果点了取消，则改为自动下载 <code>n2-考次-时间.json</code>，把它放进 <code>quiz/history</code> 即可）。<br>
+    2. 点上方「打开文件夹」，选择 <code>quiz/history</code>（<b>只读</b>，不会改文件；默认定位到上次的文件夹），页面会读取其中所有 JSON。<br>
+    3. 也可以把 JSON 文件直接拖到本页；浏览器存档（localStorage）里的做题记录会自动出现在这里，无需任何操作。
+  </div>
+
+  <div id="dash" style="display:none">
+    <div class="stats" id="stats"></div>
+
+    <div class="panel-grid">
+      <div class="panel">
+        <h3>得分构成 <small>选中记录 · 三科估算分</small></h3>
+        <div id="pieScore"></div>
+      </div>
+      <div class="panel">
+        <h3>错题科目构成 <small>选中记录 · 错选 + 空题</small></h3>
+        <div id="pieWrong"></div>
+      </div>
+      <div class="panel wide">
+        <h3>历次总分趋势 <small>完整做完的记录 · 最近 12 次</small></h3>
+        <div id="trend"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="recPanel">
+      <h3>全部记录 <small>点击一行查看该次的扇形图与错题索引</small></h3>
+      <div id="recList"></div>
+    </div>
+
+    <div class="panel" id="detailPanel">
+      <h3>错题索引 <small id="detailTitle"></small></h3>
+      <div class="panel-sub" id="detailMeta"></div>
+      <div id="wrongList"></div>
+    </div>
+
+    <div class="panel">
+      <h3>高频错题汇总 <small>全部完整记录 · 按错次排序</small></h3>
+      <div id="aggWrong"></div>
+    </div>
+  </div>
+
+  <footer>全部数据只在本机浏览器里处理，不上传网络 · 估算分 = 正确率 × 60，官方为尺度得点</footer>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  var SEC_LABEL = {vocab:'言語知識', reading:'読解', listening:'聴解'};
+  var SEC_ORDER = ['vocab','reading','listening'];
+  var FS_DB = 'runJPfs', FS_STORE = 'handles', FS_KEY = 'historyDir';
+
+  var localRecs = [];    // 浏览器存档（localStorage）
+  var fileRecs = [];     // 手动拖入的 JSON（仅本次页面有效）
+  var dirRecs = [];      // 「打开文件夹」读到的 JSON
+  var records = [];      // 合并去重后的全部记录
+  var selectedKey = null;
+  var detailSec = 'all';
+  var dirHandle = null;
+  var srcInfo = {dir:'', files:0, local:0};
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function fmtTs(ts){
+    if(!ts) return '—';
+    var d = new Date(ts), p = function(n){ return (n<10?'0':'')+n; };
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+  }
+  function fmtShort(ts){
+    if(!ts) return '—';
+    var d = new Date(ts), p = function(n){ return (n<10?'0':'')+n; };
+    return p(d.getMonth()+1)+'-'+p(d.getDate());
+  }
+  function labelOf(code){
+    var m = /^(\d{4})-(\d{2})$/.exec(code||'');
+    return m ? (m[1]+'年'+parseInt(m[2],10)+'月') : (code||'未知');
+  }
+  function totalOf(rec){ return rec.result && typeof rec.result.totalEst === 'number' ? rec.result.totalEst : 0; }
+  function sumSec(rec){
+    var t = 0, s = rec.result.sections || {};
+    SEC_ORDER.forEach(function(k){ t += (s[k] && s[k].total) || 0; });
+    return t;
+  }
+
+  // ---------- 主题 ----------
+  var themeKey = 'runjp-theme';
+  function setTheme(t){
+    document.documentElement.dataset.theme = t;
+    $('themeBtn').textContent = t === 'dark' ? '浅色' : '深色';
+    try{ localStorage.setItem(themeKey, t); }catch(e){}
+  }
+  $('themeBtn').onclick = function(){
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  };
+  setTheme(document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---------- 记录解析 ----------
+  function parseRecord(obj, src){
+    try{
+      if(!obj || typeof obj !== 'object') return null;
+      var r = obj.result;
+      if(!r || !r.sections || !obj.answers) return null;
+      var code = obj.code || (String(obj.paper||'').match(/\d{4}-\d{2}/)||[])[0] || '未知';
+      var total = r.total || sumSec({result:r});
+      var complete;
+      if(obj.counted === true || r.complete === true) complete = true;
+      else if(obj.counted === false || r.complete === false) complete = false;
+      else complete = total > 0 && typeof r.answered === 'number' && r.answered >= total;
+      var ts = obj.ts || r.ts || 0;
+      return {code:code, ts:ts, answers:obj.answers, result:r,
+              items:Array.isArray(obj.items) && obj.items.length ? obj.items : null,
+              complete:complete, file:''};
+    }catch(e){ return null; }
+  }
+
+  function loadLocal(){
+    var out = [];
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var key = localStorage.key(i);
+        var m = /^runjp\.n2\.(?:(\d{4}-\d{2})\.)?attempts$/.exec(key || '');
+        if(!m) continue;
+        var code = m[1] || '2024-12';
+        var list = [];
+        try{ list = JSON.parse(localStorage.getItem(key)||'[]'); }catch(e){}
+        if(!Array.isArray(list)) continue;
+        list.forEach(function(a){
+          if(!a || !a.result) return;
+          var rec = parseRecord({paper:'JLPT N2 '+code, code:code, ts:a.ts, answers:a.answers, result:a.result,
+                                 counted:a.complete, items:a.items}, '浏览器存档');
+          if(rec) out.push(rec);
+        });
+      }
+    }catch(e){}
+    return out;
+  }
+
+  function loadFiles(files, src){
+    var out = [];
+    files.forEach(function(f){
+      var rec = parseRecord(f.obj, src);
+      if(rec){ rec.file = f.name || ''; out.push(rec); }
+    });
+    return out;
+  }
+
+  function mergeAll(){
+    var map = {};
+    function put(list, pri){
+      list.forEach(function(r){
+        var k = r.code + '|' + r.ts, ex = map[k];
+        var rr = {code:r.code, ts:r.ts, answers:r.answers, result:r.result, items:r.items,
+                  complete:r.complete, file:r.file||'', _pri:pri};
+        if(!ex){ map[k] = rr; return; }
+        var better = (!ex.items && rr.items) || (!!ex.items === !!rr.items && pri > ex._pri);
+        if(better){ rr._pri = pri; map[k] = rr; }
+      });
+    }
+    put(localRecs, 1); put(fileRecs, 2); put(dirRecs, 3);
+    records = Object.keys(map).map(function(k){ return map[k]; });
+    records.sort(function(a,b){ return b.ts - a.ts; });
+  }
+
+  function findRec(key){
+    for(var i=0;i<records.length;i++){ if(records[i].code+'|'+records[i].ts === key) return records[i]; }
+    return null;
+  }
+
+  // ---------- 文件系统（File System Access API） ----------
+  function fsOpen(){
+    return new Promise(function(resolve){
+      try{
+        var req = indexedDB.open(FS_DB, 1);
+        req.onupgradeneeded = function(){ if(!req.result.objectStoreNames.contains(FS_STORE)) req.result.createObjectStore(FS_STORE); };
+        req.onsuccess = function(){ resolve(req.result); };
+        req.onerror = function(){ resolve(null); };
+      }catch(e){ resolve(null); }
+    });
+  }
+  function fsGetHandle(){
+    return fsOpen().then(function(db){
+      return new Promise(function(resolve){
+        if(!db || !db.objectStoreNames.contains(FS_STORE)){ resolve(null); return; }
+        try{
+          var g = db.transaction(FS_STORE,'readonly').objectStore(FS_STORE).get(FS_KEY);
+          g.onsuccess = function(){ resolve(g.result || null); };
+          g.onerror = function(){ resolve(null); };
+        }catch(e){ resolve(null); }
+      });
+    });
+  }
+  function fsSetHandle(h){
+    return fsOpen().then(function(db){
+      return new Promise(function(resolve){
+        if(!db){ resolve(false); return; }
+        try{
+          var tx = db.transaction(FS_STORE,'readwrite');
+          tx.objectStore(FS_STORE).put(h, FS_KEY);
+          tx.oncomplete = function(){ resolve(true); };
+          tx.onerror = function(){ resolve(false); };
+        }catch(e){ resolve(false); }
+      });
+    });
+  }
+  async function readDirHandle(handle){
+    var files = [];
+    for await (var entry of handle.values()){
+      if(entry.kind === 'file' && /\.json$/i.test(entry.name)){
+        try{
+          var f = await entry.getFile();
+          var txt = await f.text();
+          files.push({name:entry.name, obj:JSON.parse(txt)});
+        }catch(e){}
+      }
+    }
+    return files;
+  }
+  async function loadBoundDir(interactive){
+    var h = dirHandle || await fsGetHandle();
+    if(!h){ return false; }
+    dirHandle = h;
+    try{
+      var perm = 'granted';
+      if(h.queryPermission) perm = await h.queryPermission({mode:'read'});
+      if(perm !== 'granted'){
+        if(!interactive || !h.requestPermission){
+          srcInfo.dir = ' · 需重新授权';
+          return false;
+        }
+        perm = await h.requestPermission({mode:'read'});
+        if(perm !== 'granted'){ srcInfo.dir = ' · 需重新授权'; return false; }
+      }
+      var files = await readDirHandle(h);
+      dirRecs = loadFiles(files, '文件夹');
+      srcInfo.dir = ' · ' + files.length + ' 份 JSON';
+      return true;
+    }catch(e){ return false; }
+  }
+
+  // ---------- 统计 ----------
+  function renderStats(){
+    var counted = records.filter(function(r){ return r.complete; });
+    var best = null, sum = 0, papers = {};
+    counted.forEach(function(r){ var t = totalOf(r); if(best===null || t>best) best=t; sum+=t; papers[r.code]=1; });
+    var avg = counted.length ? Math.round(sum/counted.length*10)/10 : null;
+    var latest = records.length ? records[0] : null;
+    var inc = records.length - counted.length;
+    var tiles = [
+      ['完整做完', counted.length + ' 次', inc>0 ? ('另有 '+inc+' 条未完整记录，不计次数') : '全部记录均为完整做完'],
+      ['最高总分', best===null ? '—' : best + ' 分', '估算分 · 满分 180'],
+      ['平均总分', avg===null ? '—' : avg + ' 分', counted.length ? ('按 '+counted.length+' 次完整记录') : ''],
+      ['覆盖试卷', Object.keys(papers).length + ' 套', '同一套卷可多次刷'],
+      ['最近一次', latest ? fmtShort(latest.ts) : '—', latest ? (labelOf(latest.code)+' · '+totalOf(latest)+' 分'+(latest.complete ? '' : '（未完整）')) : '']
+    ];
+    $('stats').innerHTML = tiles.map(function(t){
+      return '<div class="stat"><div class="st-k">'+esc(t[0])+'</div><div class="st-v">'+esc(t[1])+'</div><div class="st-s">'+esc(t[2])+'</div></div>';
+    }).join('');
+  }
+
+  // ---------- 扇形图 ----------
+  function donutSVG(segs, centerVal, centerSub){
+    var r = 54, C = 2*Math.PI*r, total = 0;
+    segs.forEach(function(s){ total += Math.max(0, s.value||0); });
+    var svg = '<svg viewBox="0 0 140 140" class="donut" role="img">';
+    svg += '<circle cx="70" cy="70" r="'+r+'" class="d-track" stroke-width="22"/>';
+    if(total > 0){
+      var off = 0;
+      segs.forEach(function(s){
+        var v = Math.max(0, s.value||0);
+        if(v <= 0) return;
+        var len = v/total*C;
+        svg += '<circle cx="70" cy="70" r="'+r+'" class="d-seg" style="stroke:var('+s.colorVar+')" stroke-width="22" stroke-dasharray="'+
+               len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 70 70)"><title>'+
+               esc(s.label)+' '+esc(s.value)+(s.unit||'')+'</title></circle>';
+        off += len;
+      });
+    }
+    svg += '<text x="70" y="66" text-anchor="middle" class="d-val">'+esc(centerVal)+'</text>';
+    svg += '<text x="70" y="84" text-anchor="middle" class="d-sub">'+esc(centerSub)+'</text>';
+    svg += '</svg>';
+    var leg = segs.map(function(s){
+      var v = Math.max(0, s.value||0);
+      var pct = total > 0 ? Math.round(v/total*100) : 0;
+      return '<div class="lg"><span class="dot" style="background:var('+s.colorVar+')"></span><span class="lg-l">'+esc(s.label)+
+             '</span><b>'+esc(s.value)+(s.unit||'')+'</b><span class="lg-p">'+pct+'%'+(s.sub ? ' · '+esc(s.sub) : '')+'</span></div>';
+    }).join('');
+    return '<div class="donut-wrap">'+svg+'<div class="legend2">'+leg+'</div></div>';
+  }
+
+  function renderScoreDonut(rec){
+    var secs = rec.result.sections || {};
+    var segs = SEC_ORDER.map(function(s){
+      var x = secs[s] || {right:0, total:0, est:0};
+      return {label:SEC_LABEL[s], value:x.est||0, unit:' 分', colorVar:'--c-'+s, sub:(x.right||0)+'/'+(x.total||0)+' 题'};
+    });
+    $('pieScore').innerHTML = '<div class="panel-sub">'+esc(labelOf(rec.code))+' · '+esc(fmtTs(rec.ts))+(rec.complete?'':' · 未完整')+'</div>' +
+      (rec.complete ? '' : '<div class="hint">该次未完整作答，扇形图只反映已作答部分。</div>') +
+      donutSVG(segs, String(totalOf(rec)), '/ 180 分');
+  }
+
+  // ---------- 错题 ----------
+  function wrongItems(rec){
+    if(!rec.items) return null;
+    var out = [], right = 0, blank = 0, wrong = 0;
+    rec.items.forEach(function(it){
+      var id = it[0], correct = it[1], label = it[2] || id;
+      var ans = rec.answers[id];
+      var isBlank = (ans === undefined || ans === null);
+      var isRight = !isBlank && ans === correct;
+      if(isRight){ right++; return; }
+      if(isBlank) blank++; else wrong++;
+      out.push({id:id, sec:String(id).split('-')[0], label:label, your:isBlank?null:ans, correct:correct, blank:isBlank});
+    });
+    return {wrong:out, right:right, wrongN:wrong, blank:blank};
+  }
+  function headOf(label){
+    var p = String(label||'').split(' · ');
+    return p.length >= 2 ? p.slice(0,-1).join(' · ') : (label||'');
+  }
+
+  function renderWrongDonut(rec){
+    var wa = wrongItems(rec);
+    if(!wa){
+      $('pieWrong').innerHTML = '<div class="hint">这条记录没有题目明细（旧版导出或旧浏览器存档），无法统计错题。重新完整做完一次会自动带上明细。</div>';
+      return;
+    }
+    var cnt = {vocab:0, reading:0, listening:0};
+    wa.wrong.forEach(function(w){ if(cnt[w.sec] !== undefined) cnt[w.sec]++; });
+    var segs = SEC_ORDER.map(function(s){
+      var sec = (rec.result.sections||{})[s] || {total:0, right:0};
+      return {label:SEC_LABEL[s], value:cnt[s], unit:' 题', colorVar:'--c-'+s, sub:'共 '+(sec.total||0)+' 题'};
+    });
+    $('pieWrong').innerHTML = '<div class="panel-sub">错选 '+wa.wrongN+' 题 · 空题 '+wa.blank+' 题 · 答对 '+wa.right+' 题</div>' +
+      donutSVG(segs, String(wa.wrong.length), '错题');
+  }
+
+  function renderDetail(rec){
+    if(!rec){ $('detailPanel').style.display = 'none'; return; }
+    $('detailPanel').style.display = '';
+    $('detailTitle').textContent = labelOf(rec.code) + ' · ' + fmtTs(rec.ts);
+    var meta = '<span class="pill '+(rec.complete?'ok':'off')+'">'+(rec.complete?'完整做完 · 计入 1 次':'未完整作答 · 不计次数')+'</span>' +
+               '<span class="meta-t">总分 '+esc(totalOf(rec))+' / 180 · 作答 '+esc(rec.result.answered==null?'—':rec.result.answered)+' / '+esc(rec.result.total||sumSec(rec))+' 题</span>';
+    var wa = wrongItems(rec);
+    if(!wa){
+      $('detailMeta').innerHTML = meta;
+      $('wrongList').innerHTML = '<div class="hint">这条记录没有题目明细（items）。旧版导出的 JSON 或旧 localStorage 记录不含题目信息；重新在模拟考页完整做完一次就会带上。</div>';
+      return;
+    }
+    var cnt = {all:wa.wrong.length, vocab:0, reading:0, listening:0};
+    wa.wrong.forEach(function(w){ if(cnt[w.sec] !== undefined) cnt[w.sec]++; });
+    if(detailSec !== 'all' && !cnt[detailSec]) detailSec = 'all';
+    var chips = ['all'].concat(SEC_ORDER).map(function(s){
+      var name = s === 'all' ? '全部' : SEC_LABEL[s];
+      return '<button class="chip'+(detailSec===s?' on':'')+'" data-sec="'+s+'">'+name+' '+cnt[s]+'</button>';
+    }).join('');
+    var byHead = {}, headTot = {};
+    rec.items.forEach(function(it){ var h = headOf(it[2]); headTot[h] = (headTot[h]||0) + 1; });
+    wa.wrong.forEach(function(w){ var h = headOf(w.label); byHead[h] = (byHead[h]||0) + 1; });
+    var heads = Object.keys(byHead).map(function(h){ return {h:h, w:byHead[h], t:headTot[h]||0}; });
+    heads.sort(function(a,b){ return b.w - a.w || a.h.localeCompare(b.h); });
+    var headHtml = heads.length ? '<div class="chips"><span class="chips-k">错得最多的题型</span>' + heads.slice(0,8).map(function(x){
+      return '<span class="pill warn">'+esc(x.h)+' 错 '+x.w+'/'+x.t+'</span>'; }).join('') + '</div>' : '';
+    var rows = wa.wrong.filter(function(w){ return detailSec === 'all' || w.sec === detailSec; });
+    var listHtml;
+    if(!rows.length){
+      listHtml = '<div class="hint ok-hint">没有错题' + (detailSec !== 'all' ? ('（'+SEC_LABEL[detailSec]+' 全对）') : '，本次全对') + '。</div>';
+    }else{
+      listHtml = '<div class="tblwrap"><table class="tbl"><thead><tr><th>科目</th><th>题号 / 题型</th><th class="num">你的答案</th><th class="num">正确答案</th><th>类型</th></tr></thead><tbody>' +
+        rows.map(function(w){
+          return '<tr><td>'+SEC_LABEL[w.sec]+'</td><td>'+esc(w.label)+'</td><td class="num">' +
+                 (w.blank ? '<span class="blank">空</span>' : esc(w.your+1)) + '</td><td class="num">'+esc(w.correct+1)+'</td><td>' +
+                 (w.blank ? '<span class="pill off">空题</span>' : '<span class="pill ng">错选</span>') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    $('detailMeta').innerHTML = meta;
+    $('wrongList').innerHTML = '<div class="chips" id="secChips">'+chips+'</div>' + headHtml + listHtml;
+    Array.prototype.forEach.call($('wrongList').querySelectorAll('.chip'), function(b){
+      b.onclick = function(){
+        detailSec = b.getAttribute('data-sec');
+        renderDetail(findRec(selectedKey));
+      };
+    });
+  }
+
+  // ---------- 趋势图 ----------
+  function renderTrend(){
+    var counted = records.filter(function(r){ return r.complete; }).slice(0,12).reverse();
+    if(!counted.length){ $('trend').innerHTML = '<div class="hint">暂无完整做完的记录。</div>'; return; }
+    var W = 720, H = 190, padL = 34, padR = 14, padT = 18, padB = 30;
+    var maxV = 180, plotH = H - padT - padB, plotW = W - padL - padR;
+    var n = counted.length, bw = Math.min(46, plotW/n*0.56), step = plotW/n;
+    var y = function(v){ return padT + plotH*(1 - Math.min(v, maxV)/maxV); };
+    var svg = '<svg viewBox="0 0 '+W+' '+H+'" class="bars" preserveAspectRatio="xMidYMid meet">';
+    [0, 60, 90, 120, 180].forEach(function(t){
+      var yy = y(t);
+      svg += '<line x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'" class="'+(t===90?'grid goal':'grid')+'"/>';
+      svg += '<text x="'+(padL-6)+'" y="'+(yy+4)+'" text-anchor="end" class="axis">'+t+'</text>';
+    });
+    svg += '<text x="'+(padL+4)+'" y="'+(y(90)-5)+'" text-anchor="start" class="axis goal-t">合格线 90</text>';
+    counted.forEach(function(r, i){
+      var v = totalOf(r);
+      var x = padL + step*i + (step-bw)/2, yy = y(v), hh = Math.max(1, y(0)-yy);
+      svg += '<rect x="'+x.toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="5" class="'+(v>=90?'bar okb':'bar')+'"><title>'+
+             esc(labelOf(r.code)+' '+fmtShort(r.ts)+' · '+v+' 分')+'</title></rect>';
+      if(n <= 8 || i % Math.ceil(n/8) === 0)
+        svg += '<text x="'+(x+bw/2).toFixed(1)+'" y="'+(yy-4).toFixed(1)+'" text-anchor="middle" class="barv">'+v+'</text>';
+      if(n <= 12)
+        svg += '<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" class="axis">'+esc(fmtShort(r.ts))+'</text>';
+    });
+    svg += '</svg>';
+    $('trend').innerHTML = svg + '<div class="hint">只统计完整做完的记录（最多显示最近 12 次）；柱高为估算总分 / 180，绿色柱表示达到 90 分合格线。</div>';
+  }
+
+  // ---------- 记录表 ----------
+  function renderTable(){
+    if(!records.length){ $('recPanel').style.display = 'none'; return; }
+    $('recPanel').style.display = '';
+    function cell(secs, s){
+      var x = secs[s] || {};
+      return '<td class="num">'+(x.est==null?'—':x.est)+' <span class="sub">'+(x.right==null?'':x.right+'/'+x.total)+'</span></td>';
+    }
+    var html = '<div class="tblwrap"><table class="tbl" id="recTable"><thead><tr><th>时间</th><th>试卷</th><th class="num">总分</th><th class="num">言語知識</th><th class="num">読解</th><th class="num">聴解</th><th>状态</th></tr></thead><tbody>';
+    records.forEach(function(r){
+      var secs = r.result.sections || {};
+      var k = r.code + '|' + r.ts;
+      html += '<tr class="rec'+(k===selectedKey?' sel':'')+'" data-key="'+esc(k)+'">' +
+        '<td>'+esc(fmtTs(r.ts))+'</td><td>'+esc(labelOf(r.code))+'</td><td class="num"><b>'+esc(totalOf(r))+'</b></td>' +
+        cell(secs,'vocab') + cell(secs,'reading') + cell(secs,'listening') +
+        '<td>'+(r.complete?'<span class="pill ok">完整</span>':'<span class="pill off">未完整</span>') +
+        (r.items?'':' <span class="pill off" title="旧记录没有题目明细">无明细</span>') + '</td></tr>';
+    });
+    html += '</tbody></table></div><div class="hint">共 '+records.length+' 条记录（含未完整）· 点击一行切换上方扇形图与错题索引 · 按时间倒序。</div>';
+    $('recList').innerHTML = html;
+    Array.prototype.forEach.call($('recList').querySelectorAll('tr.rec'), function(tr){
+      tr.onclick = function(){
+        selectedKey = tr.getAttribute('data-key');
+        detailSec = 'all';
+        renderTable();
+        renderSelected();
+      };
+    });
+  }
+
+  // ---------- 高频错题汇总 ----------
+  function renderAgg(){
+    var counted = records.filter(function(r){ return r.complete && r.items; });
+    var map = {};
+    counted.forEach(function(r){
+      r.items.forEach(function(it){
+        var id = it[0], correct = it[1], label = it[2] || id;
+        var ans = r.answers[id];
+        var isBlank = (ans === undefined || ans === null);
+        var key = r.code + '|' + id;
+        var o = map[key] || (map[key] = {code:r.code, id:id, label:label, seen:0, wrong:0, blank:0, lastTs:0});
+        o.seen++;
+        if(isBlank || ans !== correct){
+          o.wrong++;
+          if(isBlank) o.blank++;
+          if(r.ts > o.lastTs) o.lastTs = r.ts;
+        }
+        o.label = label;
+      });
+    });
+    var list = Object.keys(map).map(function(k){ return map[k]; }).filter(function(x){ return x.wrong > 0; });
+    list.sort(function(a,b){ return b.wrong - a.wrong || b.lastTs - a.lastTs || a.label.localeCompare(b.label); });
+    if(!list.length){
+      $('aggWrong').innerHTML = '<div class="hint">' + (counted.length ? ('已统计 '+counted.length+' 次完整记录，暂时没有错题。') : '还没有带题目明细的完整记录；做完一套并完整交卷后这里会自动汇总。') + '</div>';
+      return;
+    }
+    var html = '<div class="tblwrap"><table class="tbl"><thead><tr><th class="num">错次</th><th>题号 / 题型</th><th>试卷</th><th>最近做错</th></tr></thead><tbody>' +
+      list.slice(0,120).map(function(x){
+        return '<tr><td class="num"><b class="cnt">'+x.wrong+'</b> / '+x.seen+'</td><td>'+esc(x.label)+'</td><td>'+esc(labelOf(x.code))+'</td><td>'+esc(fmtShort(x.lastTs))+'</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<div class="hint">统计范围：'+counted.length+' 次完整做完且有题目明细的记录；「错次 / 见到」= 做错次数 / 这套卷里出现的次数。最多列前 120 条，按错次降序。</div>';
+    $('aggWrong').innerHTML = html;
+  }
+
+  function renderSelected(){
+    var rec = findRec(selectedKey);
+    if(!rec) return;
+    renderScoreDonut(rec);
+    renderWrongDonut(rec);
+    renderDetail(rec);
+  }
+
+  function srcText(){
+    var parts = [];
+    parts.push(dirHandle ? ('文件夹「'+dirHandle.name+'」'+(srcInfo.dir || ' · 未读取')) : '未打开文件夹');
+    if(srcInfo.files) parts.push('导入 '+srcInfo.files+' 份');
+    parts.push('浏览器存档 '+srcInfo.local+' 条');
+    return parts.join(' ｜ ') + ' → 合并后 '+records.length+' 条';
+  }
+
+  function refreshAll(){
+    mergeAll();
+    srcInfo.local = localRecs.length;
+    $('srcstat').textContent = srcText();
+    var has = records.length > 0;
+    $('empty').style.display = has ? 'none' : '';
+    $('dash').style.display = has ? '' : 'none';
+    // 还没成功打开文件夹时，提示当前记录只是浏览器存档
+    var dirOk = !!(dirHandle && srcInfo.dir.indexOf('份 JSON') >= 0);
+    if($('tipbar')) $('tipbar').style.display = (has && !dirOk) ? '' : 'none';
+    if(!has){ selectedKey = null; return; }
+    if(!selectedKey || !findRec(selectedKey)){
+      var c = records.filter(function(r){ return r.complete; });
+      var pick = c[0] || records[0];
+      selectedKey = pick.code + '|' + pick.ts;
+    }
+    renderStats();
+    renderTrend();
+    renderTable();
+    renderSelected();
+    renderAgg();
+  }
+
+  // ---------- 交互 ----------
+  // 「打开文件夹」：只读打开 quiz/history（锁死：文件夹名必须是 history 且含 index.html）。
+  // Chrome / Edge 用 showDirectoryPicker(mode:'read')，默认定位到上次的文件夹（startIn + id 记忆）；
+  // 不支持的浏览器退化为 webkitdirectory 选文件（同样会过滤只读的 .json）。
+  function isHistoryDir(h){
+    if(!h || h.name !== 'history' || !h.getFileHandle) return Promise.resolve(false);
+    return h.getFileHandle('index.html').then(function(){ return true; }).catch(function(){ return false; });
+  }
+  $('openBtn').onclick = function(){
+    if(!window.showDirectoryPicker){ $('dirInput').click(); return; }
+    var opts = {id:'runjp-history', mode:'read'};
+    if(dirHandle && dirHandle.kind === 'directory'){ opts.startIn = dirHandle; }
+    var pick = window.showDirectoryPicker(opts).catch(function(err){
+      if(err && err.name === 'AbortError') throw err;
+      if(opts.startIn){ delete opts.startIn; return window.showDirectoryPicker(opts); }
+      throw err;
+    });
+    pick.then(function(h){
+      return isHistoryDir(h).then(function(good){
+        if(!good){
+          alert('请选择 quiz/history 文件夹（当前选的是「' + (h && h.name || '?') + '」）。');
+          return false;
+        }
+        dirHandle = h;
+        return fsSetHandle(h).then(function(){ return loadBoundDir(false); });
+      });
+    }).then(function(ok){
+      if(ok === false) return;
+      refreshAll();
+      if(!ok) alert('已选择文件夹，但没有拿到读取权限。请再点一次「打开文件夹」并允许访问。');
+    }).catch(function(err){
+      if(err && err.name === 'AbortError') return;
+      alert('打开文件夹失败：'+(err && err.message ? err.message : err));
+    });
+  };
+
+  $('dirInput').onchange = function(){
+    var fs = Array.prototype.slice.call(this.files || []).filter(function(f){ return /\.json$/i.test(f.name); });
+    this.value = '';
+    if(fs.length) importFiles(fs);
+    else alert('这个文件夹里没有 JSON 文件。');
+  };
+
+  $('reloadBtn').onclick = function(){
+    localRecs = loadLocal();
+    loadBoundDir(true).then(function(){ refreshAll(); });
+  };
+
+  async function importFiles(fs){
+    var ok = 0, fail = 0;
+    for(var i=0;i<fs.length;i++){
+      try{
+        var txt = await fs[i].text();
+        var obj = JSON.parse(txt);
+        var rec = parseRecord(obj, '导入');
+        if(rec){ rec.file = fs[i].name; fileRecs.push(rec); ok++; } else fail++;
+      }catch(e){ fail++; }
+    }
+    var seen = {};
+    fileRecs = fileRecs.filter(function(r){ var k = r.code+'|'+r.ts; if(seen[k]) return false; seen[k] = 1; return true; });
+    srcInfo.files = fileRecs.length;
+    refreshAll();
+    if(fail) alert('导入了 '+ok+' 份 JSON，另有 '+fail+' 个文件无法识别（需要模拟考页导出的结果 JSON）。');
+  }
+
+  document.addEventListener('dragover', function(e){ e.preventDefault(); });
+  document.addEventListener('drop', function(e){
+    e.preventDefault();
+    var fs = (e.dataTransfer && e.dataTransfer.files) ? Array.prototype.slice.call(e.dataTransfer.files) : [];
+    fs = fs.filter(function(f){ return /\.json$/i.test(f.name); });
+    if(fs.length) importFiles(fs);
+  });
+
+  // ---------- 启动 ----------
+  (function init(){
+    localRecs = loadLocal();
+    srcInfo.local = localRecs.length;
+    refreshAll();
+    fsGetHandle().then(function(h){
+      if(!h) return;
+      dirHandle = h;
+      loadBoundDir(false).then(function(){ refreshAll(); });
+    }).catch(function(){});
+  })();
+})();
+</script>
+</body>
+</html>

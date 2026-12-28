@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JLPT N2 真题模拟考 · 离线版</title>
+<style>
+:root{
+  --red:#e60012; --red-soft:#ffe9ea;
+  --bg:#eef0f3; --card:#ffffff; --soft:#f5f6f8;
+  --text:#1d1d1f; --muted:#6f7078; --line:rgba(0,0,0,.08);
+  --shadow:0 10px 30px rgba(20,20,30,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --red:#ff3b47; --red-soft:#3a2326;
+    --bg:#16171a; --card:#202228; --soft:#2a2d34;
+    --text:#e9eaee; --muted:#9a9fab; --line:rgba(255,255,255,.10);
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:var(--bg); color:var(--text); min-height:100vh;
+  display:flex; align-items:center; justify-content:center; padding:28px 18px;
+  font-family:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{width:100%; max-width:760px}
+.hero{display:flex; align-items:center; gap:14px; margin-bottom:20px}
+.logo{width:52px; height:52px; border-radius:16px; background:var(--red); color:#fff; font-weight:800; font-size:20px; display:grid; place-items:center; flex:none}
+h1{margin:0; font-size:28px; letter-spacing:-.4px}
+.sub{margin:6px 0 0; color:var(--muted); font-size:14px; line-height:1.7}
+.cards{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media (max-width:620px){ .cards{grid-template-columns:1fr} }
+.card{
+  display:block; background:var(--card); border:1px solid var(--line); border-radius:22px;
+  padding:22px 22px 20px; text-decoration:none; color:var(--text); box-shadow:var(--shadow);
+  transition:transform .12s, border-color .12s;
+}
+.card:hover{ transform:translateY(-2px); border-color:var(--red) }
+.card.primary{ background:var(--red); border-color:var(--red); color:#fff }
+.card .k{ font-size:12px; font-weight:700; letter-spacing:.4px; opacity:.75 }
+.card h2{ margin:8px 0 6px; font-size:22px; letter-spacing:-.3px }
+.card p{ margin:0; font-size:13px; line-height:1.7; opacity:.85 }
+.card.primary p{ opacity:.92 }
+.card .go{ margin-top:14px; font-size:13px; font-weight:700 }
+.tips{ margin-top:18px; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px 18px; font-size:13px; line-height:1.85; color:var(--muted); box-shadow:var(--shadow) }
+.tips b{ color:var(--text) }
+.tips code{ background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:1px 5px; font-size:12px }
+.foot{ text-align:center; color:var(--muted); font-size:12px; margin-top:16px; line-height:1.8 }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="logo">N2</div>
+    <div>
+      <h1>JLPT N2 真题模拟考</h1>
+      <p class="sub">2010-07 ～ 2026-07 共 32 回 · 纯本地离线 · 双击即用，不需要安装、不需要联网</p>
+    </div>
+  </div>
+
+  <div class="cards">
+    <a class="card primary" href="quiz/index.html">
+      <div class="k">START</div>
+      <h2>开始模拟考 →</h2>
+      <p>选一套真题，计时作答。完整做完（三科全部题目都作答）交卷才计 1 次，并自动保存成绩。</p>
+      <div class="go">进入试卷列表</div>
+    </a>
+    <a class="card" href="quiz/history/index.html">
+      <div class="k">HISTORY</div>
+      <h2>历史记录 · 错题索引 →</h2>
+      <p>看历次分数、三科得分扇形图、错题科目分布、逐题错题索引与高频错题汇总。</p>
+      <div class="go">查看历史与错题</div>
+    </a>
+  </div>
+
+  <div class="tips">
+    <b>第一次用？</b>推荐电脑版 <b>Chrome 或 Edge</b> 打开本页。<br>
+    · 第一次完整交卷时会问是否把成绩保存到 <code>quiz/history</code>：点「确定」→ 选中本项目的 <code>quiz/history</code> 文件夹 → 允许访问，以后交卷自动保存到那里；点「取消」则自动下载 JSON。<br>
+    · 历史页的「打开文件夹」只是<b>只读</b>查看 <code>quiz/history</code>，不会修改文件。<br>
+    · 详细说明见项目根目录的 <code>README.md</code>。
+  </div>
+  <div class="foot">真题与音频版权归 JLPT 主办方所有，本项目仅整理公开资料用于个人学习，请勿商用。</div>
+</div>
+</body>
+</html>

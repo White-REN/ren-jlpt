@@ -1,0 +1,10 @@
+# 个人做题存档（不要提交）
+quiz/history/*.json
+
+# 临时文件 / 缓存
+_tmp*
+*.part
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

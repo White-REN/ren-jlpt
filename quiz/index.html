@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JLPT N2 真题 · 模拟考合集</title>
+<style>
+:root{
+  --red:#e60012; --red-soft:#ffe9ea;
+  --bg:#eef0f3; --card:#ffffff; --soft:#f5f6f8;
+  --text:#1d1d1f; --muted:#6f7078; --line:rgba(0,0,0,.08);
+  --shadow:0 10px 30px rgba(20,20,30,.07);
+  --radius:22px;
+}
+html[data-theme="dark"]{
+  --red:#ff3b47; --red-soft:#3a2326;
+  --bg:#16171a; --card:#202228; --soft:#2a2d34;
+  --text:#e9eaee; --muted:#9a9fab; --line:rgba(255,255,255,.10);
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased; transition:background .2s,color .2s;
+}
+header{
+  position:sticky;top:0;z-index:50;height:58px;display:flex;align-items:center;gap:12px;
+  padding:0 18px;background:var(--card);border-bottom:1px solid var(--line);
+}
+.logo{width:32px;height:32px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
+.brand{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:17px;letter-spacing:-.2px}
+.brand small{font-weight:500;font-size:12px;color:var(--muted);letter-spacing:0}
+.spacer{flex:1}
+.hbtn{
+  border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:13px;
+  padding:8px 14px;border-radius:999px;cursor:pointer;transition:.15s;text-decoration:none;
+  display:inline-flex;align-items:center;gap:4px;
+}
+.hbtn:hover{border-color:var(--red);color:var(--red)}
+main{max-width:1060px;margin:0 auto;padding:26px 18px 70px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 2px 18px}
+.hero h1{font-size:26px;margin:0;letter-spacing:-.3px}
+.hero h1 i{font-style:normal;background:var(--red);color:#fff;border-radius:8px;padding:2px 9px;font-size:15px;margin-right:8px;vertical-align:2px}
+.hero p{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.7}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{
+  display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:16px 16px 14px;text-decoration:none;color:var(--text);box-shadow:var(--shadow);
+  transition:transform .12s,border-color .12s;
+}
+.card:hover{transform:translateY(-2px);border-color:var(--red)}
+.c-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.c-date{font-size:18px;font-weight:800;letter-spacing:-.2px}
+.tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--red-soft);color:var(--red)}
+.tag.old{background:var(--soft);color:var(--muted)}
+.c-meta{display:flex;gap:10px;font-size:12px;color:var(--muted);margin-bottom:12px}
+.c-state{font-size:12.5px;font-weight:700;color:var(--red)}
+.c-state.done{color:#1d7a46}
+html[data-theme="dark"] .c-state.done{color:#63d18d}
+.c-state b{font-variant-numeric:tabular-nums}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-height:1.8}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">N2</div>
+  <div class="brand">真题模拟考 <small>2010–2026 · 本地离线</small></div>
+  <div class="spacer"></div>
+  <a class="hbtn" href="history/index.html">历史记录 · 错题</a>
+  <button class="hbtn" id="themeBtn">深色</button>
+</header>
+<main>
+  <div class="hero">
+    <div>
+      <h1><i>N2</i>历年真题 · 模拟考</h1>
+      <p>每套都是独立页面：计时（Ⅰ 105 分 / Ⅱ 50 分）、自动存档、交卷计分、导出 JSON。音频已本地化，断网可做。<br>做题次数只统计「完整做完」的卷子：言語知識・読解・聴解 全部题目作答后交卷才计 1 次，并自动保存一份 JSON 到 <code>quiz/history</code>（首次交卷按提示选择并授权一次该文件夹，以后不再询问；取消或失败则自动下载）。</p>
+    </div>
+    <div class="legend"><span>「旧题型」为 2019 年及以前的卷面结构（题数略多），语法题量不同但考点一致。</span></div>
+  </div>
+  <div class="grid" id="grid">
+    <a class="card" href="2026-07/index.html" data-code="2026-07" data-total="101">
+      <div class="c-top"><span class="c-date">2026年7月</span><span class="tag new">最新</span></div>
+      <div class="c-meta"><span>101 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2026-07">开始 →</div>
+    </a>
+    <a class="card" href="2025-12/index.html" data-code="2025-12" data-total="101">
+      <div class="c-top"><span class="c-date">2025年12月</span></div>
+      <div class="c-meta"><span>101 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2025-12">开始 →</div>
+    </a>
+    <a class="card" href="2025-07/index.html" data-code="2025-07" data-total="101">
+      <div class="c-top"><span class="c-date">2025年7月</span></div>
+      <div class="c-meta"><span>101 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2025-07">开始 →</div>
+    </a>
+    <a class="card" href="2024-12/index.html" data-code="2024-12" data-total="101">
+      <div class="c-top"><span class="c-date">2024年12月</span><span class="tag rec">摸底推荐</span></div>
+      <div class="c-meta"><span>101 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2024-12">开始 →</div>
+    </a>
+    <a class="card" href="2024-07/index.html" data-code="2024-07" data-total="101">
+      <div class="c-top"><span class="c-date">2024年7月</span></div>
+      <div class="c-meta"><span>101 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2024-07">开始 →</div>
+    </a>
+    <a class="card" href="2023-12/index.html" data-code="2023-12" data-total="101">
+      <div class="c-top"><span class="c-date">2023年12月</span></div>
+      <div class="c-meta"><span>101 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2023-12">开始 →</div>
+    </a>
+    <a class="card" href="2023-07/index.html" data-code="2023-07" data-total="101">
+      <div class="c-top"><span class="c-date">2023年7月</span></div>
+      <div class="c-meta"><span>101 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2023-07">开始 →</div>
+    </a>
+    <a class="card" href="2022-12/index.html" data-code="2022-12" data-total="101">
+      <div class="c-top"><span class="c-date">2022年12月</span></div>
+      <div class="c-meta"><span>101 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2022-12">开始 →</div>
+    </a>
+    <a class="card" href="2022-07/index.html" data-code="2022-07" data-total="101">
+      <div class="c-top"><span class="c-date">2022年7月</span></div>
+      <div class="c-meta"><span>101 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2022-07">开始 →</div>
+    </a>
+    <a class="card" href="2021-12/index.html" data-code="2021-12" data-total="101">
+      <div class="c-top"><span class="c-date">2021年12月</span></div>
+      <div class="c-meta"><span>101 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2021-12">开始 →</div>
+    </a>
+    <a class="card" href="2021-07/index.html" data-code="2021-07" data-total="102">
+      <div class="c-top"><span class="c-date">2021年7月</span></div>
+      <div class="c-meta"><span>102 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2021-07">开始 →</div>
+    </a>
+    <a class="card" href="2020-12/index.html" data-code="2020-12" data-total="102">
+      <div class="c-top"><span class="c-date">2020年12月</span></div>
+      <div class="c-meta"><span>102 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2020-12">开始 →</div>
+    </a>
+    <a class="card" href="2019-12/index.html" data-code="2019-12" data-total="102">
+      <div class="c-top"><span class="c-date">2019年12月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>102 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2019-12">开始 →</div>
+    </a>
+    <a class="card" href="2019-07/index.html" data-code="2019-07" data-total="103">
+      <div class="c-top"><span class="c-date">2019年7月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>103 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2019-07">开始 →</div>
+    </a>
+    <a class="card" href="2018-12/index.html" data-code="2018-12" data-total="103">
+      <div class="c-top"><span class="c-date">2018年12月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>103 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2018-12">开始 →</div>
+    </a>
+    <a class="card" href="2018-07/index.html" data-code="2018-07" data-total="105">
+      <div class="c-top"><span class="c-date">2018年7月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>105 题</span><span>29 段音频</span></div>
+      <div class="c-state" data-state="2018-07">开始 →</div>
+    </a>
+    <a class="card" href="2017-12/index.html" data-code="2017-12" data-total="107">
+      <div class="c-top"><span class="c-date">2017年12月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>107 题</span><span>31 段音频</span></div>
+      <div class="c-state" data-state="2017-12">开始 →</div>
+    </a>
+    <a class="card" href="2017-07/index.html" data-code="2017-07" data-total="107">
+      <div class="c-top"><span class="c-date">2017年7月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>107 题</span><span>31 段音频</span></div>
+      <div class="c-state" data-state="2017-07">开始 →</div>
+    </a>
+    <a class="card" href="2016-12/index.html" data-code="2016-12" data-total="107">
+      <div class="c-top"><span class="c-date">2016年12月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>107 题</span><span>31 段音频</span></div>
+      <div class="c-state" data-state="2016-12">开始 →</div>
+    </a>
+    <a class="card" href="2016-07/index.html" data-code="2016-07" data-total="107">
+      <div class="c-top"><span class="c-date">2016年7月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>107 题</span><span>31 段音频</span></div>
+      <div class="c-state" data-state="2016-07">开始 →</div>
+    </a>
+    <a class="card" href="2015-12/index.html" data-code="2015-12" data-total="107">
+      <div class="c-top"><span class="c-date">2015年12月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>107 题</span><span>31 段音频</span></div>
+      <div class="c-state" data-state="2015-12">开始 →</div>
+    </a>
+    <a class="card" href="2015-07/index.html" data-code="2015-07" data-total="107">
+      <div class="c-top"><span class="c-date">2015年7月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>107 题</span><span>31 段音频</span></div>
+      <div class="c-state" data-state="2015-07">开始 →</div>
+    </a>
+    <a class="card" href="2014-12/index.html" data-code="2014-12" data-total="107">
+      <div class="c-top"><span class="c-date">2014年12月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>107 题</span><span>31 段音频</span></div>
+      <div class="c-state" data-state="2014-12">开始 →</div>
+    </a>
+    <a class="card" href="2014-07/index.html" data-code="2014-07" data-total="107">
+      <div class="c-top"><span class="c-date">2014年7月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>107 题</span><span>31 段音频</span></div>
+      <div class="c-state" data-state="2014-07">开始 →</div>
+    </a>
+    <a class="card" href="2013-12/index.html" data-code="2013-12" data-total="107">
+      <div class="c-top"><span class="c-date">2013年12月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>107 题</span><span>31 段音频</span></div>
+      <div class="c-state" data-state="2013-12">开始 →</div>
+    </a>
+    <a class="card" href="2013-07/index.html" data-code="2013-07" data-total="106">
+      <div class="c-top"><span class="c-date">2013年7月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>106 题</span><span>30 段音频</span></div>
+      <div class="c-state" data-state="2013-07">开始 →</div>
+    </a>
+    <a class="card" href="2012-12/index.html" data-code="2012-12" data-total="106">
+      <div class="c-top"><span class="c-date">2012年12月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>106 题</span><span>30 段音频</span></div>
+      <div class="c-state" data-state="2012-12">开始 →</div>
+    </a>
+    <a class="card" href="2012-07/index.html" data-code="2012-07" data-total="106">
+      <div class="c-top"><span class="c-date">2012年7月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>106 题</span><span>30 段音频</span></div>
+      <div class="c-state" data-state="2012-07">开始 →</div>
+    </a>
+    <a class="card" href="2011-12/index.html" data-code="2011-12" data-total="106">
+      <div class="c-top"><span class="c-date">2011年12月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>106 题</span><span>30 段音频</span></div>
+      <div class="c-state" data-state="2011-12">开始 →</div>
+    </a>
+    <a class="card" href="2011-07/index.html" data-code="2011-07" data-total="106">
+      <div class="c-top"><span class="c-date">2011年7月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>106 题</span><span>30 段音频</span></div>
+      <div class="c-state" data-state="2011-07">开始 →</div>
+    </a>
+    <a class="card" href="2010-12/index.html" data-code="2010-12" data-total="107">
+      <div class="c-top"><span class="c-date">2010年12月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>107 题</span><span>31 段音频</span></div>
+      <div class="c-state" data-state="2010-12">开始 →</div>
+    </a>
+    <a class="card" href="2010-07/index.html" data-code="2010-07" data-total="107">
+      <div class="c-top"><span class="c-date">2010年7月</span><span class="tag old">旧题型</span></div>
+      <div class="c-meta"><span>107 题</span><span>31 段音频</span></div>
+      <div class="c-state" data-state="2010-07">开始 →</div>
+    </a>
+  </div>
+  <footer>分数为「正确率 × 60」估算（官方为尺度得点）· 全部题目作答后交卷才计入 1 次并自动导出存档 · 建议先做 2024-12 摸底 · 历史与错题分析见「历史记录」</footer>
+</main>
+<script>
+(function(){
+  'use strict';
+  var KEY = 'runjp-theme';
+  function setTheme(t){
+    document.documentElement.dataset.theme = t;
+    document.getElementById('themeBtn').textContent = t === 'dark' ? '浅色' : '深色';
+    localStorage.setItem(KEY, t);
+  }
+  document.getElementById('themeBtn').onclick = function(){
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  };
+  setTheme(localStorage.getItem(KEY) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // 标记做过的卷：只统计「完整做完」的交卷（旧记录没有 complete 字段时，按作答数 >= 总题数 判断）
+  document.querySelectorAll('.card').forEach(function(card){
+    var code = card.getAttribute('data-code');
+    var total = +card.getAttribute('data-total') || 0;
+    var key = code === '2024-12' ? 'runjp.n2.attempts' : ('runjp.n2.' + code + '.attempts');
+    var raw = [];
+    try{ raw = JSON.parse(localStorage.getItem(key) || '[]'); }catch(e){}
+    var list = (Array.isArray(raw) ? raw : []).filter(function(a){
+      if(!a || !a.result) return false;
+      if(a.complete === true) return true;
+      if(a.complete === false) return false;
+      return total > 0 && typeof a.result.answered === 'number' && a.result.answered >= total;
+    });
+    if(list.length){
+      var best = 0;
+      list.forEach(function(a){ if(a && a.result && a.result.totalEst > best) best = a.result.totalEst; });
+      var st = card.querySelector('.c-state');
+      st.textContent = '已做 ' + list.length + ' 次 · 最高 ' + best + ' 分 →';
+      st.classList.add('done');
+    }
+  });
+})();
+</script>
+</body>
+</html>
