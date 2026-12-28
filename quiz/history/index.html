@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JLPT N2 真题 · 历史记录与错题索引</title>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('runjp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('runjp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(/Mac/i.test(navigator.platform||''))document.documentElement.dataset.os='mac'}catch(e){}</script>
 <style>
 :root{
   --red:#e60012; --red-soft:#ffe9ea;
@@ -27,17 +27,18 @@ html[data-theme="dark"]{
   --sb:#4b505d; --sb-hover:#ff4d5a;
 }
 *{box-sizing:border-box}
-/* 滚动条：与考卷页同一套风格（细、圆角、无箭头，悬停变红） */
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--sb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-thumb:active{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-button{display:none;width:0;height:0}
-::-webkit-scrollbar-corner{background:transparent}
-.tblwrap::-webkit-scrollbar{width:8px;height:8px}
+/* 滚动条：与考卷页同一套风格（细、圆角、无箭头，悬停变红）；macOS 保留系统原生浮层滚动条 */
+html:not([data-os="mac"])::-webkit-scrollbar,
+html:not([data-os="mac"]) ::-webkit-scrollbar{width:10px;height:10px}
+html:not([data-os="mac"]) ::-webkit-scrollbar-track{background:transparent}
+html:not([data-os="mac"]) ::-webkit-scrollbar-thumb{background:var(--sb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+html:not([data-os="mac"]) ::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
+html:not([data-os="mac"]) ::-webkit-scrollbar-thumb:active{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
+html:not([data-os="mac"]) ::-webkit-scrollbar-button{display:none;width:0;height:0}
+html:not([data-os="mac"]) ::-webkit-scrollbar-corner{background:transparent}
+html:not([data-os="mac"]) .tblwrap::-webkit-scrollbar{width:8px;height:8px}
 @supports not selector(::-webkit-scrollbar){
-  *{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+  html:not([data-os="mac"]) *{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
 }
 html,body{margin:0;padding:0}
 body{
@@ -805,7 +806,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       if(!window.showDirectoryPicker){ busy(false); $('dirInput').click(); return; }
       var picked;
       try{
-        picked = await window.showDirectoryPicker({id:'runjp-history', mode:'read'});
+        // 首次没有句柄：按本页所在位置推断「桌面 / 下载 / 文稿」作为起始目录（浏览器不允许首次直接指定任意路径）
+        var o1 = {id:'runjp-history', mode:'read'};
+        var lp = '';
+        try{ lp = decodeURIComponent(location.pathname || ''); }catch(e){ lp = location.pathname || ''; }
+        if(/(^|[\\/])Downloads([\\/]|$)/i.test(lp)) o1.startIn = 'downloads';
+        else if(/(^|[\\/])Desktop([\\/]|$)/i.test(lp)) o1.startIn = 'desktop';
+        else if(/(^|[\\/])Documents([\\/]|$)/i.test(lp)) o1.startIn = 'documents';
+        picked = await window.showDirectoryPicker(o1);
       }catch(err){
         if(err && err.name === 'AbortError') throw err;
         picked = await window.showDirectoryPicker({mode:'read'});

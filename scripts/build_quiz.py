@@ -282,17 +282,18 @@ html[data-theme="dark"]{
   --shadow:0 10px 30px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
-/* 滚动条：与考卷页同一套风格（细、圆角、无箭头，悬停变红） */
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--sb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-thumb:active{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-button{display:none;width:0;height:0}
-::-webkit-scrollbar-corner{background:transparent}
-.tblwrap::-webkit-scrollbar{width:8px;height:8px}
+/* 滚动条：与考卷页同一套风格（细、圆角、无箭头，悬停变红）；macOS 保留系统原生浮层滚动条 */
+html:not([data-os="mac"])::-webkit-scrollbar,
+html:not([data-os="mac"]) ::-webkit-scrollbar{width:10px;height:10px}
+html:not([data-os="mac"]) ::-webkit-scrollbar-track{background:transparent}
+html:not([data-os="mac"]) ::-webkit-scrollbar-thumb{background:var(--sb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+html:not([data-os="mac"]) ::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
+html:not([data-os="mac"]) ::-webkit-scrollbar-thumb:active{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
+html:not([data-os="mac"]) ::-webkit-scrollbar-button{display:none;width:0;height:0}
+html:not([data-os="mac"]) ::-webkit-scrollbar-corner{background:transparent}
+html:not([data-os="mac"]) .tblwrap::-webkit-scrollbar{width:8px;height:8px}
 @supports not selector(::-webkit-scrollbar){
-  *{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+  html:not([data-os="mac"]) *{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
 }
 html,body{margin:0;padding:0}
 body{
@@ -363,6 +364,7 @@ __CARDS__
 <script>
 (function(){
   'use strict';
+  try{ if(/Mac/i.test(navigator.platform||'')) document.documentElement.dataset.os = 'mac'; }catch(e){}
   var KEY = 'runjp-theme';
   function setTheme(t){
     document.documentElement.dataset.theme = t;
@@ -385,7 +387,7 @@ TEMPLATE = r'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('runjp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('runjp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(/Mac/i.test(navigator.platform||''))document.documentElement.dataset.os='mac'}catch(e){}</script>
 <style>
 __CSS__
 </style>
@@ -414,20 +416,22 @@ html[data-theme="dark"]{
   --pg-sb:#4b505d; --pg-sb-hover:#ff4d5a;
 }
 
-/* ===== 滚动条：细、圆角、无箭头，悬停变主题红 ===== */
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--pg-sb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-thumb:hover{background:var(--pg-sb-hover);border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-thumb:active{background:var(--pg-sb-hover);border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-button{display:none;width:0;height:0}
-::-webkit-scrollbar-corner{background:transparent}
+/* ===== 滚动条：细、圆角、无箭头，悬停变主题红 =====
+   macOS 保留系统原生的浮层滚动条（自动隐藏），不套这套经典样式；其它平台照旧 */
+html:not([data-os="mac"])::-webkit-scrollbar,
+html:not([data-os="mac"]) ::-webkit-scrollbar{width:10px;height:10px}
+html:not([data-os="mac"]) ::-webkit-scrollbar-track{background:transparent}
+html:not([data-os="mac"]) ::-webkit-scrollbar-thumb{background:var(--pg-sb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+html:not([data-os="mac"]) ::-webkit-scrollbar-thumb:hover{background:var(--pg-sb-hover);border:2px solid transparent;background-clip:padding-box}
+html:not([data-os="mac"]) ::-webkit-scrollbar-thumb:active{background:var(--pg-sb-hover);border:2px solid transparent;background-clip:padding-box}
+html:not([data-os="mac"]) ::-webkit-scrollbar-button{display:none;width:0;height:0}
+html:not([data-os="mac"]) ::-webkit-scrollbar-corner{background:transparent}
 /* 阅读/問題9 左侧文章栏、答题卡、记录表用稍细一点的滚动条 */
-.pmode::-webkit-scrollbar,
-.xs.xg>.gwrap:first-child:nth-last-child(2)::-webkit-scrollbar,
-#card::-webkit-scrollbar{width:8px;height:8px}
+html:not([data-os="mac"]) .pmode::-webkit-scrollbar,
+html:not([data-os="mac"]) .xs.xg>.gwrap:first-child:nth-last-child(2)::-webkit-scrollbar,
+html:not([data-os="mac"]) #card::-webkit-scrollbar{width:8px;height:8px}
 @supports not selector(::-webkit-scrollbar){
-  *{scrollbar-width:thin;scrollbar-color:var(--pg-sb) transparent}
+  html:not([data-os="mac"]) *{scrollbar-width:thin;scrollbar-color:var(--pg-sb) transparent}
 }
 
 /* ===== 覆盖：考试模式 ===== */
@@ -677,6 +681,12 @@ body.card-open #card{display:block}
 @media (max-width:1359px){
   #card{width:200px;top:104px;max-height:calc(100vh - 120px)}
 }
+/* 窄屏双页（并排放不下答题卡）：答题卡改为带遮罩的抽屉浮层，跳题 / 点遮罩 / Esc 后自动收起 */
+#cardMask{display:none;position:fixed;inset:0;z-index:8990;background:rgba(15,17,22,.45);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.card-drawer #cardMask{display:block}
+body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var(--bar-h) - 26px);
+  box-shadow:0 18px 50px rgba(0,0,0,.32)}
 </style>
 </head>
 <body>
@@ -729,6 +739,7 @@ body.card-open #card{display:block}
   </section>
 </div>
 
+<div id="cardMask"></div>
 <aside id="card" aria-label="答题卡">
   <div class="qc-head">
     <span class="qc-title">答题卡</span>
@@ -956,6 +967,32 @@ body.card-open #card{display:block}
     var t = targetOf(g);
     try{ t.scrollIntoView({block:'start'}); }catch(e){ t.scrollIntoView(); }
     setCurrent(qid);
+    if(document.body.classList.contains('card-drawer')) setCardOpen(false);
+  }
+  // 当前视野最上方的那道题（切单页/双页后用它把位置滚回来）
+  function currentAnchor(){
+    var vis = groups.filter(function(g){ return SECTIONS[g.sec].tab === curTab; });
+    if(!vis.length) return null;
+    var bar = document.getElementById('n2bar');
+    var barH = (bar && bar.offsetHeight) || 60;
+    var last = vis[0];
+    for(var i=0;i<vis.length;i++){
+      var r = targetOf(vis[i]).getBoundingClientRect();
+      if(r.top >= barH + 16) return vis[i];   // 视野里第一道从顶部露出来的题
+      last = vis[i];
+    }
+    return last;
+  }
+  // 切布局时优先锚定答题卡高亮的当前题（它还在视野里的话），这样题号不变、位置也不漂
+  function visibleAnchor(){
+    var g = curQid ? groups.find(function(x){ return x.id === curQid; }) : null;
+    if(g && SECTIONS[g.sec].tab === curTab){
+      var bar = document.getElementById('n2bar');
+      var barH = (bar && bar.offsetHeight) || 60;
+      var r = targetOf(g).getBoundingClientRect();
+      if(r.bottom > barH + 10 && r.top < window.innerHeight - 80) return g;
+    }
+    return currentAnchor();
   }
   // 滚动时高亮当前看到的题（用定时器节流；跳题后 1 秒内不覆盖目标高亮）
   var spyTimer = null;
@@ -976,11 +1013,43 @@ body.card-open #card{display:block}
   }
   window.addEventListener('scroll', spy, {passive:true});
   var cardBtn = document.getElementById('cardBtn');
+  // 窄屏双页放不下并排的答题卡：此时答题卡作为带遮罩的抽屉打开，跳题 / 点遮罩 / Esc 后自动收起
+  function isCardDrawer(){
+    return document.body.classList.contains('layout-double') && window.innerWidth < 1792;
+  }
+  function syncCardMode(){
+    document.body.classList.toggle('card-drawer', isCardDrawer() && document.body.classList.contains('card-open'));
+  }
+  var cardAutoHidden = false, rszTimer = null;
   function setCardOpen(open){
     document.body.classList.toggle('card-open', open);
     if(cardBtn) cardBtn.classList.toggle('on', open);
+    syncCardMode();
   }
-  cardBtn.onclick = function(){ setCardOpen(!document.body.classList.contains('card-open')); };
+  cardBtn.onclick = function(){
+    cardAutoHidden = false;
+    setCardOpen(!document.body.classList.contains('card-open'));
+  };
+  var cardMask = document.getElementById('cardMask');
+  if(cardMask) cardMask.onclick = function(){ setCardOpen(false); };
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape' && document.body.classList.contains('card-drawer')) setCardOpen(false);
+  });
+  // 窗口缩放 / 分屏时重新判断答题卡该不该显示：太窄自动收起，再拉宽自动恢复
+  function setBarH(){
+    var bar = document.getElementById('n2bar');
+    if(bar) document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px');
+  }
+  function fitCard(){
+    setBarH();
+    var dbl = document.body.classList.contains('layout-double');
+    var need = window.innerWidth >= (dbl ? 1792 : 1360);
+    var open = document.body.classList.contains('card-open');
+    if(!need && open){ setCardOpen(false); cardAutoHidden = true; }
+    else if(need && !open && cardAutoHidden){ setCardOpen(true); cardAutoHidden = false; }
+    syncCardMode();
+  }
+  window.addEventListener('resize', function(){ clearTimeout(rszTimer); rszTimer = setTimeout(fitCard, 100); });
   document.getElementById('qcNext').onclick = function(){
     var id = this.getAttribute('data-next');
     if(id) jumpTo(id);
@@ -995,12 +1064,20 @@ body.card-open #card{display:block}
     layoutBtn.textContent = dbl ? '单页' : '双页';
     layoutBtn.title = dbl ? '当前双页显示（相邻两题并排 / 読解左文右题），点击切换为单页' : '当前单页显示，点击切换为双页';
     if(save){ try{ localStorage.setItem(LAYOUT_KEY, mode); }catch(e){} }
-    // 双页模式更宽，窄屏放不下答题卡：进入双页时自动收起（仍可手动点「答题卡」浮层打开）
-    if(dbl && window.innerWidth < 1792) setCardOpen(false);
+    // 双页模式更宽，窄屏放不下答题卡：进入双页时自动收起（仍可手动点「答题卡」抽屉打开）
+    if(dbl && window.innerWidth < 1792){ if(document.body.classList.contains('card-open')) cardAutoHidden = true; setCardOpen(false); }
+    syncCardMode();
     setTimeout(spy, 80);
   }
   layoutBtn.onclick = function(){
+    var anchor = visibleAnchor();
     setLayout(document.body.classList.contains('layout-double') ? 'single' : 'double', true);
+    // 布局变了页面高度也变了：把刚才在看的那道题滚回视野顶部，别让位置漂到别的题
+    if(anchor){
+      spyUntil = Date.now() + 900;
+      try{ targetOf(anchor).scrollIntoView({block:'start'}); }catch(e){}
+      setCurrent(anchor.id);
+    }
   };
   var savedLayout = 'single';
   try{ savedLayout = localStorage.getItem(LAYOUT_KEY) || 'single'; }catch(e){}
@@ -1026,18 +1103,28 @@ body.card-open #card{display:block}
   document.getElementById('tab2').onclick = function(){ showTab(2); };
 
   // ---------- 计时 ----------
-  var clock = {1:{left:TIMER[1], running:false}, 2:{left:TIMER[2], running:false}};
+  // Ⅰ / Ⅱ 两科各自独立计时：内部记「截止时间戳 deadline」，剩余秒数按墙上时钟实时算。
+  // 好处：切到另一个页签不会把这一科的计时偷偷停掉；合盖睡眠 / 切后台被节流也不会让倒计时变慢。
+  var clock = {1:{left:TIMER[1], running:false, deadline:0}, 2:{left:TIMER[2], running:false, deadline:0}};
   // 从草稿/暂存恢复剩余时间（恢复后先暂停，点「继续」再走）
   if(state.clock){
     [1,2].forEach(function(k){
       var c = state.clock[k] || state.clock[String(k)];
       if(c && typeof c.left === 'number'){
-        clock[k] = {left: Math.max(0, Math.min(TIMER[k], Math.floor(c.left))), running:false};
+        clock[k] = {left: Math.max(0, Math.min(TIMER[k], Math.floor(c.left))), running:false, deadline:0};
       }
     });
   }
+  function clockLeft(k){
+    var c = clock[k];
+    if(c.running && c.deadline){
+      c.left = Math.max(0, Math.ceil((c.deadline - Date.now()) / 1000));
+      if(c.left <= 0){ c.left = 0; c.running = false; c.deadline = 0; }
+    }
+    return c.left;
+  }
   function syncClockState(){
-    state.clock = {1:{left:clock[1].left, running:clock[1].running}, 2:{left:clock[2].left, running:clock[2].running}};
+    state.clock = {1:{left:clockLeft(1), running:clock[1].running}, 2:{left:clockLeft(2), running:clock[2].running}};
   }
   function saveLight(){
     state.updatedAt = Date.now();
@@ -1046,27 +1133,42 @@ body.card-open #card{display:block}
   var tick = null;
   function fmt(s){ s=Math.max(0,s); var m=Math.floor(s/60), r=s%60; return (m<10?'0':'')+m+':'+(r<10?'0':'')+r; }
   function updateClock(){
-    var c = clock[curTab];
+    var left = clockLeft(curTab), running = clock[curTab].running;
     var e = document.getElementById('clock');
-    e.textContent = fmt(c.left);
-    e.classList.toggle('warn', c.left <= 300);
-    document.getElementById('startBtn').textContent = c.running ? '暂停' : (c.left < TIMER[curTab] ? '继续' : '开始计时');
+    e.textContent = fmt(left);
+    e.classList.toggle('warn', left <= 300);
+    document.getElementById('startBtn').textContent = running ? '暂停' : (left < TIMER[curTab] ? '继续' : '开始计时');
   }
-  function startTick(){
-    clearInterval(tick);
-    tick = setInterval(function(){
-      var c = clock[curTab];
+  function tickFn(){
+    var changed = false, expired = [];
+    [1,2].forEach(function(k){
+      var c = clock[k];
       if(!c.running) return;
-      c.left--;
-      if(c.left <= 0){ c.left = 0; c.running = false; clearInterval(tick); alert('时间到！'); }
-      syncClockState(); saveLight();
-      updateClock();
-    }, 1000);
+      var prev = c.left;
+      var left = clockLeft(k);
+      if(left !== prev) changed = true;
+      if(!c.running && left <= 0 && prev > 0) expired.push(k);
+    });
+    if(changed){ syncClockState(); saveLight(); updateClock(); }
+    if(expired.length){
+      alert('时间到！' + (expired.length === 1 ? (expired[0] === 1 ? '（Ⅰ 言語知識・読解）' : '（Ⅱ 聴解）') : ''));
+      syncClockState(); saveLight(); updateClock();
+    }
+  }
+  if(!tick){
+    tick = setInterval(tickFn, 250);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) tickFn(); });
+    window.addEventListener('focus', tickFn);
   }
   document.getElementById('startBtn').onclick = function(){
     var c = clock[curTab];
-    c.running = !c.running;
-    if(c.running){ startTick(); state.started = true; }
+    if(c.running){
+      c.left = clockLeft(curTab);
+      c.running = false; c.deadline = 0;
+    }else if(c.left > 0){
+      c.deadline = Date.now() + c.left * 1000;
+      c.running = true; state.started = true;
+    }
     syncClockState(); saveLight();
     updateClock();
   };
@@ -1088,8 +1190,7 @@ body.card-open #card{display:block}
               '并把 Ⅰ / Ⅱ 的计时都恢复到 ' + fmt(TIMER[1]) + ' / ' + fmt(TIMER[2]) + '。\n' +
               '（浏览器里的作答草稿会删除；已保存到 quiz/history 的交卷记录不受影响）';
     if(!window.confirm(msg)) return;
-    clearInterval(tick);
-    clock = {1:{left:TIMER[1], running:false}, 2:{left:TIMER[2], running:false}};
+    clock = {1:{left:TIMER[1], running:false, deadline:0}, 2:{left:TIMER[2], running:false, deadline:0}};
     state = {answers:{}, started:false, useMinutes:{}};
     groups.forEach(function(g){ g.opts.forEach(function(o){ o.classList.remove('picked'); }); });
     try{ localStorage.removeItem(KEY); }catch(e){}
@@ -1206,6 +1307,31 @@ body.card-open #card{display:block}
     el.textContent = '自动存档：' + text;
     el.classList.toggle('ok', !!ok);
   }
+  // 文件夹选择器的起始位置：已经授权过句柄就定位到句柄（也就是上次选的 quiz/history）；
+  // 首次没有句柄时，浏览器出于安全不允许传任意路径，只能给「已知文件夹」关键字——
+  // 这里按本页在磁盘上的位置推断项目放在 桌面 / 下载 / 文稿 里，尽量少翻几层。
+  function pickerStartIn(){
+    var p = '';
+    try{ p = decodeURIComponent(location.pathname || ''); }catch(e){ p = location.pathname || ''; }
+    if(/(^|[\\/])Downloads([\\/]|$)/i.test(p)) return 'downloads';
+    if(/(^|[\\/])Desktop([\\/]|$)/i.test(p)) return 'desktop';
+    if(/(^|[\\/])Documents([\\/]|$)/i.test(p)) return 'documents';
+    return '';
+  }
+  function historyPathText(){
+    try{
+      var u = new URL('../../quiz/history/', location.href);
+      if(u.protocol === 'file:') return decodeURIComponent(u.pathname);
+    }catch(e){}
+    return '';
+  }
+  function dirPickerOpts(mode){
+    var opts = {id:'runjp-history', mode:mode};
+    var hint = histWriteHandle || histHintHandle;
+    if(hint && hint.kind === 'directory'){ opts.startIn = hint; }
+    else { var s = pickerStartIn(); if(s) opts.startIn = s; }
+    return opts;
+  }
   // 扫描 quiz/history 里本卷已有的存档：{count: 完整做完的记录数, dup: 是否已存在相同作答（含未完整）}
   async function scanFolder(h, sig){
     var list = [];
@@ -1246,8 +1372,8 @@ body.card-open #card{display:block}
 
   function autoArchive(res, sig){
     var payload = buildPayload(res, lastNotice || {counted:true, n:0});
-    var name = historyFileName(res.ts), done = false, timer = null;
-    function finish(text, ok){ if(done) return; done = true; if(timer) clearTimeout(timer); setAutoSave(text, ok); }
+    var name = historyFileName(res.ts), done = false;
+    function finish(text, ok){ if(done) return; done = true; setAutoSave(text, ok); }
     function fallback(why){
       try{
         downloadJSON(name, payload);
@@ -1293,11 +1419,10 @@ body.card-open #card{display:block}
     // 首次（或句柄失效）：交卷时弹授权——确认 → 选 quiz/history → 允许读写
     function pickAndWrite(){
       if(!window.showDirectoryPicker){ fallback('当前浏览器不支持选择文件夹'); return; }
-      var ok = window.confirm('交卷！\n\n要把本次成绩自动保存一份到 quiz/history 文件夹吗？\n（未完整做完也会保存，只是不计入做题次数）\n首次使用需要你选择一次该文件夹并允许访问，以后每次交卷都会自动保存，不再询问。\n\n点「确定」→ 选择 quiz/history 文件夹\n点「取消」→ 只自动下载 JSON');
+      var hp = historyPathText();
+      var ok = window.confirm('交卷！\n\n要把本次成绩自动保存一份到 quiz/history 文件夹吗？\n（未完整做完也会保存，只是不计入做题次数）\n首次使用需要你选择一次该文件夹并允许访问，以后每次交卷都会自动保存，不再询问。\n\n点「确定」→ 选择 quiz/history 文件夹\n点「取消」→ 只自动下载 JSON' + (hp ? '\n\n本项目的 quiz/history 位置：\n' + hp + '\n（在选择窗口里按 ⌘⇧G 或 Ctrl+L 可直接粘贴这个路径）' : ''));
       if(!ok){ fallback('未选择存档文件夹'); return; }
-      var opts = {id:'runjp-history', mode:'readwrite'};
-      var hint = histWriteHandle || histHintHandle;
-      if(hint && hint.kind === 'directory'){ opts.startIn = hint; }
+      var opts = dirPickerOpts('readwrite');
       var pick = window.showDirectoryPicker(opts).catch(function(err){
         if(err && err.name === 'AbortError') throw err;
         if(opts.startIn){ delete opts.startIn; return window.showDirectoryPicker(opts); }
@@ -1320,9 +1445,9 @@ body.card-open #card{display:block}
       });
     }
     if(!histWriteHandle){ pickAndWrite(); return; }
-    timer = setTimeout(function(){ fallback('文件夹授权超时'); }, 8000);
+    // 不给授权等待设超时：Chrome 重新弹「允许此网站修改文件？」时，用户看多久都行；
+    // 拒绝/取消会以 'denied' 正常返回并回退下载，避免「先超时下载、后又写入」的重复存档
     saveTo(histWriteHandle).catch(function(err){
-      if(timer) clearTimeout(timer);
       if(err && err.name === 'AbortError'){ fallback('未授权文件夹'); return; }
       if(err && err.name === 'NotFoundError'){ histWriteHandle = null; fallback('原文件夹已失效，请下次交卷时重新选择 quiz/history'); return; }
       fallback('写入 quiz/history 失败：' + (err && err.message ? err.message : err));
@@ -1333,7 +1458,7 @@ body.card-open #card{display:block}
     return {paper:'JLPT N2 '+CODE, code:CODE, ts:res.ts, answers:state.answers, result:res,
             counted:!!(info && info.counted), attempts:(info && info.n) || 0,
             sig:answersSig(state.answers), items:ITEMS,
-            timer:{1:{left:clock[1].left, running:false}, 2:{left:clock[2].left, running:false}}};
+            timer:{1:{left:clockLeft(1), running:false}, 2:{left:clockLeft(2), running:false}}};
   }
 
   var lastResult = null, lastNotice = null;
@@ -1344,7 +1469,7 @@ body.card-open #card{display:block}
     syncClockState();
     var done = Object.keys(state.answers).length;
     document.getElementById('amSub').textContent =
-      '已作答 ' + done + ' / ' + totalQ + ' 题 · Ⅰ 剩余 ' + fmt(clock[1].left) + ' · Ⅱ 剩余 ' + fmt(clock[2].left);
+      '已作答 ' + done + ' / ' + totalQ + ' 题 · Ⅰ 剩余 ' + fmt(clockLeft(1)) + ' · Ⅱ 剩余 ' + fmt(clockLeft(2));
     actionModal.classList.add('show');
   };
   document.getElementById('amCancel').onclick = closeAction;
@@ -1385,11 +1510,11 @@ body.card-open #card{display:block}
       paper:'JLPT N2 '+CODE, code:CODE, ts:ts, draft:true, counted:false,
       answers:state.answers, result:Object.assign({}, res, {complete:false, ts:ts}),
       attempts:0, sig:answersSig(state.answers), items:ITEMS,
-      timer:{1:{left:clock[1].left, running:false}, 2:{left:clock[2].left, running:false}},
+      timer:{1:{left:clockLeft(1), running:false}, 2:{left:clockLeft(2), running:false}},
       tab:curTab
     };
-    var name = draftFileName(ts), done = false, timer = null;
-    function finish(text, ok){ if(done) return; done = true; if(timer) clearTimeout(timer); setAutoSave(text, ok); }
+    var name = draftFileName(ts), done = false;
+    function finish(text, ok){ if(done) return; done = true; setAutoSave(text, ok); }
     function fallback(why){
       try{
         downloadJSON(name, payload);
@@ -1413,11 +1538,10 @@ body.card-open #card{display:block}
     }
     function pickAndWrite(){
       if(!window.showDirectoryPicker){ fallback('当前浏览器不支持选择文件夹'); return; }
-      var ok = window.confirm('暂存进度\n\n要把当前作答和剩余时间保存到 quiz/history 文件夹吗？\n首次使用需要你选择一次该文件夹并允许访问，以后会自动保存，不再询问。\n\n点「确定」→ 选择 quiz/history 文件夹\n点「取消」→ 只自动下载 JSON');
+      var hp2 = historyPathText();
+      var ok = window.confirm('暂存进度\n\n要把当前作答和剩余时间保存到 quiz/history 文件夹吗？\n首次使用需要你选择一次该文件夹并允许访问，以后会自动保存，不再询问。\n\n点「确定」→ 选择 quiz/history 文件夹\n点「取消」→ 只自动下载 JSON' + (hp2 ? '\n\n本项目的 quiz/history 位置：\n' + hp2 + '\n（在选择窗口里按 ⌘⇧G 或 Ctrl+L 可直接粘贴这个路径）' : ''));
       if(!ok){ fallback('未选择存档文件夹'); return; }
-      var opts = {id:'runjp-history', mode:'readwrite'};
-      var hint = histWriteHandle || histHintHandle;
-      if(hint && hint.kind === 'directory'){ opts.startIn = hint; }
+      var opts = dirPickerOpts('readwrite');
       var pick = window.showDirectoryPicker(opts).catch(function(err){
         if(err && err.name === 'AbortError') throw err;
         if(opts.startIn){ delete opts.startIn; return window.showDirectoryPicker(opts); }
@@ -1440,9 +1564,8 @@ body.card-open #card{display:block}
       });
     }
     if(!histWriteHandle){ pickAndWrite(); return; }
-    timer = setTimeout(function(){ fallback('文件夹授权超时'); }, 8000);
+    // 同交卷：不设授权超时，避免「先超时下载、后又写入」的重复暂存
     writeTo(histWriteHandle).catch(function(err){
-      if(timer) clearTimeout(timer);
       if(err && err.name === 'AbortError'){ fallback('未授权文件夹'); return; }
       if(err && err.name === 'NotFoundError'){ histWriteHandle = null; fallback('原文件夹已失效，请下次暂存时重新选择 quiz/history'); return; }
       fallback('写入 quiz/history 失败：' + (err && err.message ? err.message : err));
@@ -1677,6 +1800,7 @@ body.card-open #card{display:block}
 
   // 给每个单题音频装上自定义播放条
   Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), enhanceQuestionAudio);
+  setBarH();
   showTab(1);
   updateClock();
 })();
@@ -1692,7 +1816,7 @@ HISTORY_TEMPLATE = r'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JLPT N2 真题 · 历史记录与错题索引</title>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('runjp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('runjp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(/Mac/i.test(navigator.platform||''))document.documentElement.dataset.os='mac'}catch(e){}</script>
 <style>
 :root{
   --red:#e60012; --red-soft:#ffe9ea;
@@ -1715,17 +1839,18 @@ html[data-theme="dark"]{
   --sb:#4b505d; --sb-hover:#ff4d5a;
 }
 *{box-sizing:border-box}
-/* 滚动条：与考卷页同一套风格（细、圆角、无箭头，悬停变红） */
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--sb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-thumb:active{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-button{display:none;width:0;height:0}
-::-webkit-scrollbar-corner{background:transparent}
-.tblwrap::-webkit-scrollbar{width:8px;height:8px}
+/* 滚动条：与考卷页同一套风格（细、圆角、无箭头，悬停变红）；macOS 保留系统原生浮层滚动条 */
+html:not([data-os="mac"])::-webkit-scrollbar,
+html:not([data-os="mac"]) ::-webkit-scrollbar{width:10px;height:10px}
+html:not([data-os="mac"]) ::-webkit-scrollbar-track{background:transparent}
+html:not([data-os="mac"]) ::-webkit-scrollbar-thumb{background:var(--sb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+html:not([data-os="mac"]) ::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
+html:not([data-os="mac"]) ::-webkit-scrollbar-thumb:active{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
+html:not([data-os="mac"]) ::-webkit-scrollbar-button{display:none;width:0;height:0}
+html:not([data-os="mac"]) ::-webkit-scrollbar-corner{background:transparent}
+html:not([data-os="mac"]) .tblwrap::-webkit-scrollbar{width:8px;height:8px}
 @supports not selector(::-webkit-scrollbar){
-  *{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+  html:not([data-os="mac"]) *{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
 }
 html,body{margin:0;padding:0}
 body{
@@ -2493,7 +2618,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       if(!window.showDirectoryPicker){ busy(false); $('dirInput').click(); return; }
       var picked;
       try{
-        picked = await window.showDirectoryPicker({id:'runjp-history', mode:'read'});
+        // 首次没有句柄：按本页所在位置推断「桌面 / 下载 / 文稿」作为起始目录（浏览器不允许首次直接指定任意路径）
+        var o1 = {id:'runjp-history', mode:'read'};
+        var lp = '';
+        try{ lp = decodeURIComponent(location.pathname || ''); }catch(e){ lp = location.pathname || ''; }
+        if(/(^|[\\/])Downloads([\\/]|$)/i.test(lp)) o1.startIn = 'downloads';
+        else if(/(^|[\\/])Desktop([\\/]|$)/i.test(lp)) o1.startIn = 'desktop';
+        else if(/(^|[\\/])Documents([\\/]|$)/i.test(lp)) o1.startIn = 'documents';
+        picked = await window.showDirectoryPicker(o1);
       }catch(err){
         if(err && err.name === 'AbortError') throw err;
         picked = await window.showDirectoryPicker({mode:'read'});
