@@ -307,6 +307,24 @@ body.card-open #card{display:block}
   border-radius:10px;padding:7px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .qc-next:hover{border-color:var(--pg-picked-line);color:var(--pg-picked-line)}
 .qc-next:disabled{opacity:.45;cursor:default}
+
+/* ===== 交卷后回看：逐题标对错 + 只看错题 ===== */
+#n2bar #wrongBtn{display:none}
+body.review-on #n2bar #wrongBtn{display:inline-block}
+.rv-right{border-color:var(--pg-ok)!important;background:var(--pg-ok-bg)!important;box-shadow:inset 0 0 0 1px var(--pg-ok)!important}
+.rv-wrong{border-color:var(--pg-ng)!important;background:var(--pg-ng-bg)!important;box-shadow:inset 0 0 0 1px var(--pg-ng)!important}
+.rv-right.picked::after{background:var(--pg-ok)!important}
+.rv-wrong.picked::after{background:var(--pg-ng)!important}
+.rv-right.picked .n,.rv-right.picked .num,.rv-right.picked .no{background:var(--pg-ok)!important;color:#fff!important}
+.rv-wrong.picked .n,.rv-wrong.picked .num,.rv-wrong.picked .no{background:var(--pg-ng)!important;color:#fff!important}
+.rv-tag{display:table;margin:10px 0 2px;font-size:12.5px;font-weight:700;line-height:1;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.rv-tag.ok{background:var(--pg-ok-bg);color:var(--pg-ok)}
+.rv-tag.bad{background:var(--pg-ng-bg);color:var(--pg-ng)}
+.rv-tag.miss{background:var(--pg-blank);color:var(--pg-muted)}
+#card .qj.ok{background:var(--pg-ok);border-color:var(--pg-ok);color:#fff}
+#card .qj.bad{background:var(--pg-ng);border-color:var(--pg-ng);color:#fff}
+#card .qj.miss{background:var(--pg-opt-bg);border-color:var(--pg-ng);color:var(--pg-ng);border-style:dashed}
+body.only-wrong .xq.rv-ok{display:none!important}
 #main article.xq,#main .optgrp,#main .q{scroll-margin-top:124px}
 @media (max-width:1359px){
   #card{width:200px;top:104px;max-height:calc(100vh - 120px)}
@@ -329,6 +347,7 @@ body.card-open #card{display:block}
   <button id="startBtn">开始计时</button>
   <button id="resetBtn" title="重置计时并清空整张卷子的作答">重置</button>
   <button id="submitBtn" title="交卷（计分并保存）或暂存（保存进度稍后继续）">交卷 / 暂存</button>
+  <button id="wrongBtn" title="交卷后回看：只看错题 / 显示全部">只看错题</button>
 </div>
 
 <div id="main">
@@ -970,6 +989,7 @@ body.card-open #card{display:block}
   <div id="rtable"></div>
   <div class="row">
     <button id="againBtn">回看试卷</button>
+    <button id="wrongBtn2">只看错题</button>
     <button id="expBtn" class="red">导出 JSON</button>
   </div>
   <div class="tip" id="autosave"></div>
@@ -1047,7 +1067,8 @@ body.card-open #card{display:block}
       var correct = -1;
       kids.forEach(function(k,idx){ if(k.getAttribute('data-correct')==='1') correct = idx; });
       var id = sec+'-'+i;
-      groups.push({id:id, sec:sec, el:g, opts:kids, correct:correct, label:groupLabel(g)});
+      var qEl = (g.closest ? g.closest('article.xq') : null) || g;
+      groups.push({id:id, sec:sec, el:g, opts:kids, correct:correct, label:groupLabel(g), qEl:qEl, tagEl:null});
       kids.forEach(function(k,idx){
         k.setAttribute('data-qid', id);
         k.setAttribute('data-idx', idx);
@@ -1083,6 +1104,7 @@ body.card-open #card{display:block}
     var qid = el.getAttribute('data-qid'), idx = +el.getAttribute('data-idx');
     var g = groups.find(function(x){ return x.id===qid; });
     if(!g) return;
+    if(reviewSnap) exitReview();   // 回看状态下点选项 = 重新作答，退出回看
     state.answers[qid] = idx;
     g.opts.forEach(function(o){ o.classList.toggle('picked', +o.getAttribute('data-idx')===idx); });
     setCurrent(qid);
@@ -1176,6 +1198,8 @@ body.card-open #card{display:block}
   function jumpTo(qid){
     var g = groups.find(function(x){ return x.id===qid; });
     if(!g) return;
+    // 「只看错题」下点到了被隐藏的答对题：先恢复显示全部再跳
+    if(document.body.classList.contains('only-wrong') && reviewSnap && reviewStateOf(g, reviewSnap.answers || {}).ok) setOnlyWrong(false);
     spyUntil = Date.now() + 1000;
     var tab = SECTIONS[g.sec].tab;
     if(tab !== curTab) showTab(tab);
@@ -1192,11 +1216,13 @@ body.card-open #card{display:block}
       if(Date.now() < spyUntil) return;
       var best = null;
       var vis = groups.filter(function(g){ return SECTIONS[g.sec].tab === curTab; });
+      function shown(g){ var t = targetOf(g); return !!(t.getClientRects && t.getClientRects().length); }
       for(var i=0;i<vis.length;i++){
+        if(!shown(vis[i])) continue;
         var r = targetOf(vis[i]).getBoundingClientRect();
         if(r.top <= 150) best = vis[i]; else break;
       }
-      if(!best && vis.length) best = vis[0];
+      if(!best) best = vis.filter(shown)[0] || null;
       if(best && best.id !== curQid) setCurrent(best.id);
     }, 60);
   }
@@ -1318,6 +1344,7 @@ body.card-open #card{display:block}
     clock = {1:{left:TIMER[1], running:false}, 2:{left:TIMER[2], running:false}};
     state = {answers:{}, started:false, useMinutes:{}};
     groups.forEach(function(g){ g.opts.forEach(function(o){ o.classList.remove('picked'); }); });
+    clearReviewMarks(); reviewSnap = null;
     try{ localStorage.removeItem(KEY); }catch(e){}
     clearDraftBackup();
     lastResult = null; lastNotice = null;
@@ -1590,7 +1617,9 @@ body.card-open #card{display:block}
     syncClockState();
     lastResult = res;
     lastNotice = {counted:counted, dup:false, n:0};
+    state.review = {answers: JSON.parse(JSON.stringify(state.answers)), ts: res.ts};
     save();
+    applyReview(state.review);
     setAutoSave('准备中…', false);
     showResult(res, lastNotice);
     // 完整做完与未完整做完都保存一份到 quiz/history；区别只在 counted（是否计入次数/平均）
@@ -1693,12 +1722,100 @@ body.card-open #card{display:block}
       html += '<div class="notice">未完整做完：还有 ' + res.missingTotal + ' 题未答（言語知識 ' + (miss.vocab||0) +
               ' / 読解 ' + (miss.reading||0) + ' / 聴解 ' + (miss.listening||0) + '），本次不计入做题次数。</div>';
     }
+    var wb2 = document.getElementById('wrongBtn2');
+    if(wb2){
+      var snapAns = (reviewSnap && reviewSnap.answers) || state.answers;
+      var wn = 0;
+      groups.forEach(function(g){ if(!reviewStateOf(g, snapAns).ok) wn++; });
+      wb2.textContent = wn ? ('只看错题（' + wn + '）') : '全部答对';
+    }
     document.getElementById('rtable').innerHTML = html;
     document.getElementById('result').classList.add('show');
   }
 
+  // ---------- 交卷后回看：逐题标对错 + 只看错题 ----------
+  var reviewSnap = null;
+  var wrongBtn = document.getElementById('wrongBtn');
+  function reviewStateOf(g, answers){
+    var my = answers ? answers[g.id] : null;
+    if(my == null) return {my:null, ok:false, miss:true};
+    return {my:my, ok:(g.correct >= 0 && my === g.correct), miss:false};
+  }
+  function clearReviewMarks(){
+    groups.forEach(function(g){
+      g.opts.forEach(function(o){ o.classList.remove('rv-right','rv-wrong'); });
+      if(g.qEl) g.qEl.classList.remove('rv-ok','rv-bad','rv-miss');
+      if(g.tagEl && g.tagEl.parentNode) g.tagEl.parentNode.removeChild(g.tagEl);
+      g.tagEl = null;
+    });
+    document.body.classList.remove('review-on','only-wrong');
+    if(wrongBtn){ wrongBtn.textContent = '只看错题'; wrongBtn.classList.remove('on'); }
+    Array.prototype.forEach.call(document.querySelectorAll('#qcBody .qj'), function(b){ b.classList.remove('ok','bad','miss'); });
+  }
+  function applyReview(snap){
+    clearReviewMarks();
+    reviewSnap = snap || null;
+    if(!reviewSnap) return;
+    document.body.classList.add('review-on');
+    var ans = reviewSnap.answers || {};
+    var qList = [], qStat = [];
+    groups.forEach(function(g){
+      var st = reviewStateOf(g, ans);
+      g.opts.forEach(function(o, i){
+        if(i === g.correct) o.classList.add('rv-right');
+        if(!st.ok && !st.miss && i === st.my) o.classList.add('rv-wrong');
+      });
+      var tag = document.createElement('span');
+      tag.className = 'rv-tag ' + (st.ok ? 'ok' : (st.miss ? 'miss' : 'bad'));
+      tag.textContent = st.ok ? '✓ 答对了'
+        : (st.miss ? ('－ 未作答' + (g.correct >= 0 ? ' · 正确答案 ' + (g.correct+1) : ''))
+                   : ('✗ 你选了 ' + (st.my+1) + (g.correct >= 0 ? ' · 正确答案 ' + (g.correct+1) : '')));
+      if(g.el.parentNode) g.el.parentNode.insertBefore(tag, g.el.nextSibling);
+      g.tagEl = tag;
+      var b = document.querySelector('#qcBody .qj[data-qj="'+g.id+'"]');
+      if(b) b.classList.add(st.ok ? 'ok' : (st.miss ? 'miss' : 'bad'));
+      var qi = qList.indexOf(g.qEl);
+      if(qi < 0){ qList.push(g.qEl); qStat.push({ok:true, miss:true}); qi = qList.length - 1; }
+      if(!st.ok) qStat[qi].ok = false;
+      if(!st.miss) qStat[qi].miss = false;
+    });
+    qList.forEach(function(q, i){
+      q.classList.remove('rv-ok','rv-bad','rv-miss');
+      q.classList.add(qStat[i].ok ? 'rv-ok' : (qStat[i].miss ? 'rv-miss' : 'rv-bad'));
+    });
+  }
+  function exitReview(){
+    if(!reviewSnap && !document.body.classList.contains('review-on')) return;
+    reviewSnap = null;
+    if(state.review) delete state.review;
+    clearReviewMarks();
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function setOnlyWrong(on){
+    if(on){
+      if(!reviewSnap) return;
+      var ans = reviewSnap.answers || {};
+      var first = null;
+      for(var i=0;i<groups.length;i++){ if(!reviewStateOf(groups[i], ans).ok){ first = groups[i]; break; } }
+      if(!first){ alert('这张卷子全部答对，没有错题。'); return; }
+      document.body.classList.add('only-wrong');
+      if(wrongBtn){ wrongBtn.classList.add('on'); wrongBtn.textContent = '显示全部'; }
+      jumpTo(first.id);
+      return;
+    }
+    document.body.classList.remove('only-wrong');
+    if(wrongBtn){ wrongBtn.classList.remove('on'); wrongBtn.textContent = '只看错题'; }
+    setTimeout(spy, 80);
+  }
+  if(wrongBtn) wrongBtn.onclick = function(){ setOnlyWrong(!document.body.classList.contains('only-wrong')); };
+
   document.getElementById('againBtn').onclick = function(){
     document.getElementById('result').classList.remove('show');
+    if(document.body.classList.contains('only-wrong')) setOnlyWrong(false);
+  };
+  document.getElementById('wrongBtn2').onclick = function(){
+    document.getElementById('result').classList.remove('show');
+    setOnlyWrong(true);
   };
 
   // ---------- 手动导出（始终可用） ----------
@@ -1903,6 +2020,8 @@ body.card-open #card{display:block}
 
   // 给每个单题音频装上自定义播放条
   Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), enhanceQuestionAudio);
+  // 交卷后刷新/重开页面：恢复回看对错标记
+  if(state.review && state.review.answers) applyReview(state.review);
   showTab(1);
   updateClock();
 })();
