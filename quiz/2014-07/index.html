@@ -49,7 +49,8 @@ html[data-theme="dark"]{
 /* ===== 覆盖：考试模式 ===== */
 html,body{background:var(--pg-bg)!important;color:var(--pg-text)!important}
 rt{display:none!important}
-details,.xq-an,.ansbox,.ansline,.btns,.expbox,.filled,.clue,.opta,.ozh,.ores,.mini,.ozh2
+details,.xq-an,.ansbox,.ansline,.btns,.expbox,.filled,.clue,.opta,.ozh,.ores,.mini,.ozh2,
+.xs.xg>.gwrap>.sec,.xs.xg>.gwrap>.src
 {display:none!important}
 .gloss,.fix,.res,.mark,.dist,.pzh,.pane-zh,.zs,.cn,.cn2,.zh,.taphint,.segmented,
 .seg,.prompt+.seg,.askhint,.xq-an *{display:none!important}
@@ -172,9 +173,18 @@ body.layout-double #sec-vocab .xgrp>.xgh,
 body.layout-double #sec-listening .xgrp>.xgh{grid-column:1/-1}
 body.layout-double #sec-vocab .xgrp>.xq,
 body.layout-double #sec-listening .xgrp>.xq{min-width:0}
-/* 落单的最后一题（奇数题 / 只有一题如問題9）整行显示 */
-body.layout-double #sec-vocab .xgrp>.xq:last-child:nth-child(even),
-body.layout-double #sec-listening .xgrp>.xq:last-child:nth-child(even){grid-column:1/-1}
+/* 只有一题的题组（問題9 文章の文法）：整行，内部再做左文右题 */
+body.layout-double #sec-vocab .xgrp>.xq:only-of-type,
+body.layout-double #sec-listening .xgrp>.xq:only-of-type{grid-column:1/-1}
+
+/* 問題9 文章の文法：左栏短文（吸顶，内部滚动），右栏 48–51 題 */
+body.layout-double #sec-vocab .xs.xg:has(>.gwrap:first-child:nth-last-child(2)){
+  display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);column-gap:24px;align-items:start}
+body.layout-double #sec-vocab .xs.xg>.gwrap:first-child:nth-last-child(2){
+  grid-column:1;grid-row:1/span 12;align-self:start;position:sticky;
+  top:calc(var(--bar-h) + 14px);max-height:calc(100vh - var(--bar-h) - 34px);overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;padding-right:2px}
+body.layout-double #sec-vocab .xs.xg>.gwrap:first-child:nth-last-child(2)+.gwrap{grid-column:2;min-width:0}
 
 /* 読解：左栏文章（吸顶，内部滚动），右栏问题与选项（rwrap 内直接子级为 .pmode / .q / .optgrp） */
 body.layout-double #sec-reading .xs.xr>.rwrap{
@@ -183,7 +193,7 @@ body.layout-double #sec-reading .xs.xr>.rwrap{
 body.layout-double #sec-reading .xs.xr>.rwrap>.segmented{grid-column:1/-1}
 body.layout-double #sec-reading .xs.xr>.rwrap>.pmode{
   grid-column:1;grid-row:1/span 12;align-self:start;position:sticky;
-  top:calc(var(--bar-h) + 14px);max-height:calc(100vh - var(--bar-h) - 34px);overflow:auto;
+  top:calc(var(--bar-h) + 14px);max-height:calc(100vh - var(--bar-h) - 34px);overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:contain;padding-right:2px}
 body.layout-double #sec-reading .xs.xr>.rwrap>.q,
 body.layout-double #sec-reading .xs.xr>.rwrap>.optgrp{grid-column:2;min-width:0}
@@ -196,6 +206,8 @@ body.layout-double #sec-reading .xs.xr>.rwrap>.optgrp{grid-column:2;min-width:0}
   body.layout-double #sec-listening .xgrp>.xq{grid-column:auto}
   body.layout-double #sec-reading .xs.xr>.rwrap{display:block}
   body.layout-double #sec-reading .xs.xr>.rwrap>.pmode{position:static;max-height:none;overflow:visible;padding-right:0}
+  body.layout-double #sec-vocab .xs.xg:has(>.gwrap:first-child:nth-last-child(2)){display:block}
+  body.layout-double #sec-vocab .xs.xg>.gwrap:first-child:nth-last-child(2){position:static;max-height:none;overflow:visible;padding-right:0}
 }
 
 /* ===== 答题卡（右侧快速切题；浮在右侧，不影响正文居中） ===== */
