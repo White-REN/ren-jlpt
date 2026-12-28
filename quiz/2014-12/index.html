@@ -153,11 +153,7 @@ audio{height:38px}
 #result button.red{background:#e60012;border-color:#e60012;color:#fff}
 #result button:hover{opacity:.9}
 
-/* ===== 答题卡（右侧快速切题） ===== */
-#main{transition:margin .2s}
-@media (min-width:1000px){
-  body.card-open #main{margin-right:236px}
-}
+/* ===== 答题卡（右侧快速切题；浮在右侧，不影响正文居中） ===== */
 #card{position:fixed;right:14px;top:118px;width:212px;max-height:calc(100vh - 134px);overflow:auto;
   background:var(--pg-card);color:var(--pg-text);border:1px solid var(--pg-card-line);border-radius:18px;
   box-shadow:var(--pg-shadow);padding:12px 12px 10px;z-index:9000;display:none;
@@ -180,11 +176,9 @@ body.card-open #card{display:block}
   border-radius:10px;padding:7px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .qc-next:hover{border-color:var(--pg-picked-line);color:var(--pg-picked-line)}
 .qc-next:disabled{opacity:.45;cursor:default}
-.qc-flash{outline:3px solid var(--pg-picked-line);outline-offset:4px;border-radius:14px}
 #main article.xq,#main .optgrp,#main .q{scroll-margin-top:124px}
-@media (max-width:999px){
-  #card{right:10px;top:104px;width:200px;max-height:calc(100vh - 120px)}
-  body.card-open #main{margin-right:auto}
+@media (max-width:1359px){
+  #card{width:200px;top:104px;max-height:calc(100vh - 120px)}
 }
 </style>
 </head>
@@ -1029,10 +1023,6 @@ body.card-open #card{display:block}
     if(tab !== curTab) showTab(tab);
     var t = targetOf(g);
     try{ t.scrollIntoView({block:'start'}); }catch(e){ t.scrollIntoView(); }
-    t.classList.remove('qc-flash');
-    void t.offsetWidth;
-    t.classList.add('qc-flash');
-    setTimeout(function(){ t.classList.remove('qc-flash'); }, 1500);
     setCurrent(qid);
   }
   // 滚动时高亮当前看到的题（用定时器节流；跳题后 1 秒内不覆盖目标高亮）
@@ -1066,7 +1056,7 @@ body.card-open #card{display:block}
 
   buildCard();
   updateStat();
-  setCardOpen(window.innerWidth >= 1000);
+  setCardOpen(window.innerWidth >= 1360);
 
   // ---------- 标签页 ----------
   var curTab = 1;
