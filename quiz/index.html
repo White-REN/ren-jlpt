@@ -257,28 +257,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
     setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   };
   setTheme(localStorage.getItem(KEY) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-
-  // 标记做过的卷：只统计「完整做完」的交卷（旧记录没有 complete 字段时，按作答数 >= 总题数 判断）
-  document.querySelectorAll('.card').forEach(function(card){
-    var code = card.getAttribute('data-code');
-    var total = +card.getAttribute('data-total') || 0;
-    var key = code === '2024-12' ? 'runjp.n2.attempts' : ('runjp.n2.' + code + '.attempts');
-    var raw = [];
-    try{ raw = JSON.parse(localStorage.getItem(key) || '[]'); }catch(e){}
-    var list = (Array.isArray(raw) ? raw : []).filter(function(a){
-      if(!a || !a.result) return false;
-      if(a.complete === true) return true;
-      if(a.complete === false) return false;
-      return total > 0 && typeof a.result.answered === 'number' && a.result.answered >= total;
-    });
-    if(list.length){
-      var best = 0;
-      list.forEach(function(a){ if(a && a.result && a.result.totalEst > best) best = a.result.totalEst; });
-      var st = card.querySelector('.c-state');
-      st.textContent = '已做 ' + list.length + ' 次 · 最高 ' + best + ' 分 →';
-      st.classList.add('done');
-    }
-  });
 })();
 </script>
 </body>

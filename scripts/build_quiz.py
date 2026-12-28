@@ -358,28 +358,6 @@ __CARDS__
     setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   };
   setTheme(localStorage.getItem(KEY) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-
-  // 标记做过的卷：只统计「完整做完」的交卷（旧记录没有 complete 字段时，按作答数 >= 总题数 判断）
-  document.querySelectorAll('.card').forEach(function(card){
-    var code = card.getAttribute('data-code');
-    var total = +card.getAttribute('data-total') || 0;
-    var key = code === '2024-12' ? 'runjp.n2.attempts' : ('runjp.n2.' + code + '.attempts');
-    var raw = [];
-    try{ raw = JSON.parse(localStorage.getItem(key) || '[]'); }catch(e){}
-    var list = (Array.isArray(raw) ? raw : []).filter(function(a){
-      if(!a || !a.result) return false;
-      if(a.complete === true) return true;
-      if(a.complete === false) return false;
-      return total > 0 && typeof a.result.answered === 'number' && a.result.answered >= total;
-    });
-    if(list.length){
-      var best = 0;
-      list.forEach(function(a){ if(a && a.result && a.result.totalEst > best) best = a.result.totalEst; });
-      var st = card.querySelector('.c-state');
-      st.textContent = '已做 ' + list.length + ' 次 · 最高 ' + best + ' 分 →';
-      st.classList.add('done');
-    }
-  });
 })();
 </script>
 </body>
@@ -569,7 +547,6 @@ audio{height:38px}
   'use strict';
   var CODE = '__CODE__';
   var KEY = 'runjp.n2.' + CODE + '.v1';
-  var ATTEMPTS_KEY = CODE === '2024-12' ? 'runjp.n2.attempts' : ('runjp.n2.' + CODE + '.attempts');
   var SECTIONS = {
     vocab:     {label:'言語知識（文字・語彙・文法）', tab:1},
     reading:   {label:'読解', tab:1},
@@ -729,21 +706,7 @@ audio{height:38px}
   };
 
   // ---------- 交卷（计数规则：三科全部题目都作答、完整做完，才计入 1 次做题次数） ----------
-  function readAttempts(){
-    var all = [];
-    try{ all = JSON.parse(localStorage.getItem(ATTEMPTS_KEY)||'[]'); }catch(e){}
-    return Array.isArray(all) ? all : [];
-  }
-  // 旧记录没有 complete 字段：按「作答数 >= 总题数」判断是否完整
-  function isCountedAttempt(a){
-    if(!a || !a.result) return false;
-    if(a.complete === true) return true;
-    if(a.complete === false) return false;
-    return totalQ > 0 && typeof a.result.answered === 'number' && a.result.answered >= totalQ;
-  }
-  function countedAttempts(){
-    return readAttempts().filter(isCountedAttempt);
-  }
+  // 做题记录只存在 quiz/history 文件夹里（不再写 localStorage）；作答草稿仍自动保存在浏览器，方便续做。
   function answersSig(ans){
     return Object.keys(ans).sort().map(function(k){ return k+':'+ans[k]; }).join(',');
   }
@@ -843,8 +806,30 @@ audio{height:38px}
     el.textContent = '自动存档：' + text;
     el.classList.toggle('ok', !!ok);
   }
-  function autoArchive(payload){
-    var name = historyFileName(payload.ts), done = false, timer = null;
+  // 扫描 quiz/history 里本卷已有的存档：{count: 完整记录数, dup: 是否已存在相同作答}
+  async function scanFolder(h, sig){
+    var list = [];
+    try{
+      for await (var e of h.values()){
+        if(e.kind !== 'file' || !/^n2-.*\.json$/i.test(e.name)) continue;
+        try{
+          var f = await e.getFile();
+          var o = JSON.parse(await f.text());
+          if(o && o.code === CODE && o.counted !== false && o.result && o.result.complete !== false) list.push(o);
+        }catch(x){}
+      }
+    }catch(e){}
+    var dup = false;
+    list.forEach(function(o){
+      if(!sig) return;
+      if(o.sig === sig || (o.answers && answersSig(o.answers) === sig)) dup = true;
+    });
+    return {count:list.length, dup:dup};
+  }
+
+  function autoArchive(res, sig){
+    var payload = buildPayload(res, lastNotice || {counted:true, n:0});
+    var name = historyFileName(res.ts), done = false, timer = null;
     function finish(text, ok){ if(done) return; done = true; if(timer) clearTimeout(timer); setAutoSave(text, ok); }
     function fallback(why){
       try{
@@ -852,19 +837,32 @@ audio{height:38px}
         finish('已自动下载 ' + name + '（' + why + '）；把文件放进 quiz/history 文件夹，或下次完整交卷时再选择该文件夹', false);
       }catch(e){ finish('自动导出失败：' + (e && e.message ? e.message : e), false); }
     }
-    function writeTo(h){
+    function markDup(count){
+      if(lastNotice){ lastNotice.dup = true; lastNotice.n = count; }
+      var nt = document.querySelector('#rtable .notice');
+      if(nt){ nt.className = 'notice'; nt.textContent = '与已记录的完整作答完全相同，不重复计数、不重复导出。'; }
+    }
+    function saveTo(h){
       return h.queryPermission({mode:'readwrite'}).then(function(perm){
         if(perm === 'granted') return perm;
         return h.requestPermission ? h.requestPermission({mode:'readwrite'}) : 'denied';
       }).then(function(perm){
         if(perm !== 'granted') throw new Error('文件夹未授权');
-        return h.getFileHandle(name, {create:true});
-      }).then(function(fh){
-        return fh.createWritable();
-      }).then(function(w){
-        return Promise.resolve(w.write(JSON.stringify(payload, null, 2))).then(function(){ return w.close(); });
-      }).then(function(){
-        finish('已保存到 quiz/history → ' + name + '（到「历史记录」页点「重新读取」即可看到）', true);
+        return scanFolder(h, sig).then(function(info){
+          if(info.dup){
+            markDup(info.count);
+            finish('与已记录的完整作答相同，不重复计数、未重复导出（累计 ' + info.count + ' 次）', false);
+            return;
+          }
+          payload.attempts = info.count + 1;
+          return h.getFileHandle(name, {create:true})
+            .then(function(fh){ return fh.createWritable(); })
+            .then(function(w){ return Promise.resolve(w.write(JSON.stringify(payload, null, 2))).then(function(){ return w.close(); }); })
+            .then(function(){
+              if(lastNotice){ lastNotice.n = payload.attempts; }
+              finish('已保存到 quiz/history → ' + name + '（累计 ' + payload.attempts + ' 次；到「历史记录」页点「重新读取」即可看到）', true);
+            });
+        });
       });
     }
     // 首次（或句柄失效）：交卷时弹授权——确认 → 选 quiz/history → 允许读写
@@ -888,7 +886,7 @@ audio{height:38px}
           }
           histWriteHandle = h;
           fsSetHandleByKey('historyWriteDir', h);
-          return writeTo(h);
+          return saveTo(h);
         });
       }).catch(function(err){
         if(err && err.name === 'AbortError'){ fallback('已取消选择文件夹'); return; }
@@ -898,7 +896,7 @@ audio{height:38px}
     }
     if(!histWriteHandle){ pickAndWrite(); return; }
     timer = setTimeout(function(){ fallback('文件夹授权超时'); }, 8000);
-    writeTo(histWriteHandle).catch(function(err){
+    saveTo(histWriteHandle).catch(function(err){
       if(timer) clearTimeout(timer);
       if(err && err.name === 'AbortError'){ fallback('未授权文件夹'); return; }
       if(err && err.name === 'NotFoundError'){ histWriteHandle = null; fallback('原文件夹已失效，请下次交卷时重新选择 quiz/history'); return; }
@@ -908,49 +906,34 @@ audio{height:38px}
 
   function buildPayload(res, info){
     return {paper:'JLPT N2 '+CODE, code:CODE, ts:res.ts, answers:state.answers, result:res,
-            counted:info.counted, attempts:countedAttempts().length,
-            items:ITEMS};
+            counted:!!(info && info.counted), attempts:(info && info.n) || 0,
+            sig:answersSig(state.answers), items:ITEMS};
   }
 
   var lastResult = null, lastNotice = null;
   document.getElementById('submitBtn').onclick = function(){
     var res = computeResult();
-    var counted = res.complete, dup = false;
+    var counted = res.complete;
     if(!counted){
       var miss = res.missing;
       var msg = '还有 ' + res.missingTotal + ' 题未答（言語知識 ' + miss.vocab + ' / 読解 ' + miss.reading + ' / 聴解 ' + miss.listening + '）。\n' +
                 '未完整做完的卷子不计入做题次数。\n\n仍要交卷查看成绩吗？';
       if(!window.confirm(msg)) return;
     }
-    if(counted){
-      var all = readAttempts();
-      var sig = answersSig(state.answers);
-      var same = false;
-      all.forEach(function(a){ if(isCountedAttempt(a) && a.sig === sig) same = true; });
-      if(same){
-        dup = true; // 同一份作答重复交卷，不重复计数
-      }else{
-        all.push({ts:res.ts, answers:state.answers, result:res, complete:true, sig:sig, items:ITEMS});
-        try{ localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(all)); }catch(e){}
-      }
-    }
     lastResult = res;
-    lastNotice = {counted:counted, dup:dup, n:countedAttempts().length};
-    state.result = res;
+    lastNotice = {counted:counted, dup:false, n:0};
     save();
     setAutoSave('准备中…', false);
     showResult(res, lastNotice);
-    if(counted && !dup){
-      autoArchive(buildPayload(res, lastNotice));
-    }else if(counted && dup){
-      setAutoSave('与已记录的完整作答相同，未重复计数、未重复导出', false);
+    if(counted){
+      autoArchive(res, answersSig(state.answers));
     }else{
       setAutoSave('未完整做完，不自动导出（手动「导出 JSON」仍可用）', false);
     }
   };
 
   function showResult(res, info){
-    info = info || lastNotice || {counted:!!res.complete, dup:false, n:countedAttempts().length};
+    info = info || lastNotice || {counted:!!res.complete};
     document.getElementById('rsub').textContent = new Date(res.ts).toLocaleString() + ' ｜ 作答 '+res.answered+' / '+totalQ+' 题';
     var html = '<table><thead><tr><th>部分</th><th class="num">答对</th><th class="num">估算分(满分60)</th></tr></thead><tbody>';
     ['vocab','reading','listening'].forEach(function(sec){
@@ -961,8 +944,7 @@ audio{height:38px}
     html += '<div class="total">'+res.totalEst+' <span style="font-size:14px;color:#888">/ 180</span> '+
             '<span class="verdict '+(res.passed?'ok':'ng')+'">'+(res.passed?'达合格线（估算）':'未达合格线（估算）')+'</span></div>';
     if(info.counted){
-      html += '<div class="notice ok">' + (info.dup ? '与已记录的完整作答完全相同，不重复计数' : '已完整做完，本次计入做题次数') +
-              '（累计 ' + info.n + ' 次）</div>';
+      html += '<div class="notice ok">已完整做完，本次计入做题次数</div>';
     }else{
       var miss = res.missing || {};
       html += '<div class="notice">未完整做完：还有 ' + res.missingTotal + ' 题未答（言語知識 ' + (miss.vocab||0) +
@@ -979,7 +961,7 @@ audio{height:38px}
   // ---------- 手动导出（始终可用） ----------
   document.getElementById('expBtn').onclick = function(){
     var res = lastResult || computeResult();
-    var info = lastNotice || {counted:!!res.complete, dup:false, n:countedAttempts().length};
+    var info = lastNotice || {counted:!!res.complete, n:0};
     downloadJSON('n2-'+CODE+'-result.json', buildPayload(res, info));
   };
 
@@ -1065,8 +1047,6 @@ main{max-width:1120px;margin:0 auto;padding:26px 18px 70px}
 .btn.red:hover{color:#fff;opacity:.92}
 .btn[hidden]{display:none}
 .srcstat{font-size:12px;color:var(--muted);margin-left:auto;line-height:1.6}
-.tipbar{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:10px 14px;font-size:12.5px;line-height:1.7;margin-bottom:14px;font-weight:600}
-.tipbar code{background:var(--card);border-radius:5px;padding:1px 5px;font-size:12px}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:20px;padding:26px 24px;color:var(--muted);font-size:13.5px;line-height:1.95;box-shadow:var(--shadow)}
 .empty b{color:var(--text)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
@@ -1115,6 +1095,10 @@ tr.rec:hover td{background:var(--soft)}
 tr.rec.sel td{background:var(--red);color:#fff}
 tr.rec.sel td .sub{color:#fff}
 tr.rec.sel td .pill{background:#fff;color:var(--red);border-color:#fff}
+#recList .tblwrap{max-height:234px}
+.del{font:inherit;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--muted);cursor:pointer;white-space:nowrap}
+.del:hover{border-color:var(--red);color:var(--red)}
+tr.rec.sel td .del{background:#fff;color:var(--red);border-color:#fff}
 .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .chips-k{font-size:12px;color:var(--muted);margin-right:2px}
 .chip{border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer}
@@ -1143,7 +1127,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
   <div class="hero">
     <div>
       <h1><i>N2</i>做题历史 · 错题索引</h1>
-      <p>存档固定放在 <code>quiz/history</code> 文件夹。<b>打开的文件夹</b>里的成绩 JSON（只读，不会修改文件）、<b>手动拖入</b>的 JSON、<b>浏览器存档</b>（localStorage，自动读取）三处自动去重合并。考卷页完整交卷时会自动保存一份 JSON 到 <code>quiz/history</code>，回到这里点「重新读取」即可看到。</p>
+      <p>存档只放在 <code>quiz/history</code> 文件夹，不再存浏览器。<b>打开的文件夹</b>里的成绩 JSON（只读，不会修改文件）与<b>手动拖入</b>的 JSON 自动去重合并。考卷页完整交卷时会自动保存一份 JSON 到 <code>quiz/history</code>，回到这里点「重新读取」即可看到；每条记录旁有「删除」按钮。</p>
     </div>
   </div>
 
@@ -1153,13 +1137,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
     <input type="file" id="dirInput" webkitdirectory multiple hidden>
     <span class="srcstat" id="srcstat"></span>
   </div>
-  <div class="tipbar" id="tipbar" style="display:none">现在看到的记录来自<b>浏览器存档</b>：换浏览器、无痕窗口或清除浏览器数据后会看不到。到考卷页完整交卷一次（按提示选择并授权 <code>quiz/history</code>），成绩会自动存成文件到这里；也可以把下载的 JSON 放进 <code>quiz/history</code> 再点「打开文件夹」。</div>
 
   <div class="empty" id="empty">
     <b>还没有做题记录。</b><br>
     1. 在模拟考页<b>完整做完</b>（三科全部题目作答）交卷时，会提示选择一次 <code>quiz/history</code> 文件夹并允许访问——之后每次完整交卷都会自动把成绩保存成 JSON 到这里（如果点了取消，则改为自动下载 <code>n2-考次-时间.json</code>，把它放进 <code>quiz/history</code> 即可）。<br>
     2. 点上方「打开文件夹」，选择 <code>quiz/history</code>（<b>只读</b>，不会改文件；默认定位到上次的文件夹），页面会读取其中所有 JSON。<br>
-    3. 也可以把 JSON 文件直接拖到本页；浏览器存档（localStorage）里的做题记录会自动出现在这里，无需任何操作。
+    3. 也可以把 JSON 文件直接拖到本页。
   </div>
 
   <div id="dash" style="display:none">
@@ -1207,14 +1190,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
   var SEC_ORDER = ['vocab','reading','listening'];
   var FS_DB = 'runJPfs', FS_STORE = 'handles', FS_KEY = 'historyDir';
 
-  var localRecs = [];    // 浏览器存档（localStorage）
   var fileRecs = [];     // 手动拖入的 JSON（仅本次页面有效）
   var dirRecs = [];      // 「打开文件夹」读到的 JSON
   var records = [];      // 合并去重后的全部记录
   var selectedKey = null;
   var detailSec = 'all';
   var dirHandle = null;
-  var srcInfo = {dir:'', files:0, local:0};
+  var srcInfo = {dir:'', files:0};
 
   function $(id){ return document.getElementById(id); }
   function esc(s){
@@ -1270,37 +1252,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       var ts = obj.ts || r.ts || 0;
       return {code:code, ts:ts, answers:obj.answers, result:r,
               items:Array.isArray(obj.items) && obj.items.length ? obj.items : null,
-              complete:complete, file:''};
+              complete:complete, file:'', from:''};
     }catch(e){ return null; }
-  }
-
-  function loadLocal(){
-    var out = [];
-    try{
-      for(var i=0;i<localStorage.length;i++){
-        var key = localStorage.key(i);
-        var m = /^runjp\.n2\.(?:(\d{4}-\d{2})\.)?attempts$/.exec(key || '');
-        if(!m) continue;
-        var code = m[1] || '2024-12';
-        var list = [];
-        try{ list = JSON.parse(localStorage.getItem(key)||'[]'); }catch(e){}
-        if(!Array.isArray(list)) continue;
-        list.forEach(function(a){
-          if(!a || !a.result) return;
-          var rec = parseRecord({paper:'JLPT N2 '+code, code:code, ts:a.ts, answers:a.answers, result:a.result,
-                                 counted:a.complete, items:a.items}, '浏览器存档');
-          if(rec) out.push(rec);
-        });
-      }
-    }catch(e){}
-    return out;
   }
 
   function loadFiles(files, src){
     var out = [];
     files.forEach(function(f){
       var rec = parseRecord(f.obj, src);
-      if(rec){ rec.file = f.name || ''; out.push(rec); }
+      if(rec){ rec.file = f.name || ''; rec.from = src; out.push(rec); }
     });
     return out;
   }
@@ -1311,13 +1271,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       list.forEach(function(r){
         var k = r.code + '|' + r.ts, ex = map[k];
         var rr = {code:r.code, ts:r.ts, answers:r.answers, result:r.result, items:r.items,
-                  complete:r.complete, file:r.file||'', _pri:pri};
+                  complete:r.complete, file:r.file||'', from:r.from||'', _pri:pri};
         if(!ex){ map[k] = rr; return; }
         var better = (!ex.items && rr.items) || (!!ex.items === !!rr.items && pri > ex._pri);
         if(better){ rr._pri = pri; map[k] = rr; }
       });
     }
-    put(localRecs, 1); put(fileRecs, 2); put(dirRecs, 3);
+    put(fileRecs, 2); put(dirRecs, 3);
     records = Object.keys(map).map(function(k){ return map[k]; });
     records.sort(function(a,b){ return b.ts - a.ts; });
   }
@@ -1392,7 +1352,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
         if(perm !== 'granted'){ srcInfo.dir = ' · 需重新授权'; return false; }
       }
       var files = await readDirHandle(h);
-      dirRecs = loadFiles(files, '文件夹');
+      dirRecs = loadFiles(files, 'dir');
       srcInfo.dir = ' · ' + files.length + ' 份 JSON';
       return true;
     }catch(e){ return false; }
@@ -1482,7 +1442,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
   function renderWrongDonut(rec){
     var wa = wrongItems(rec);
     if(!wa){
-      $('pieWrong').innerHTML = '<div class="hint">这条记录没有题目明细（旧版导出或旧浏览器存档），无法统计错题。重新完整做完一次会自动带上明细。</div>';
+      $('pieWrong').innerHTML = '<div class="hint">这条记录没有题目明细（旧版导出），无法统计错题。重新完整做完一次会自动带上明细。</div>';
       return;
     }
     var cnt = {vocab:0, reading:0, listening:0};
@@ -1572,7 +1532,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
     $('trend').innerHTML = svg + '<div class="hint">只统计完整做完的记录（最多显示最近 12 次）；柱高为估算总分 / 180，绿色柱表示达到 90 分合格线。</div>';
   }
 
-  // ---------- 记录表 ----------
+  // ---------- 记录表（最多显示 5 行，多的滚轮；每行带删除按钮） ----------
   function renderTable(){
     if(!records.length){ $('recPanel').style.display = 'none'; return; }
     $('recPanel').style.display = '';
@@ -1580,7 +1540,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       var x = secs[s] || {};
       return '<td class="num">'+(x.est==null?'—':x.est)+' <span class="sub">'+(x.right==null?'':x.right+'/'+x.total)+'</span></td>';
     }
-    var html = '<div class="tblwrap"><table class="tbl" id="recTable"><thead><tr><th>时间</th><th>试卷</th><th class="num">总分</th><th class="num">言語知識</th><th class="num">読解</th><th class="num">聴解</th><th>状态</th></tr></thead><tbody>';
+    var html = '<div class="tblwrap"><table class="tbl" id="recTable"><thead><tr><th>时间</th><th>试卷</th><th class="num">总分</th><th class="num">言語知識</th><th class="num">読解</th><th class="num">聴解</th><th>状态</th><th class="num">操作</th></tr></thead><tbody>';
     records.forEach(function(r){
       var secs = r.result.sections || {};
       var k = r.code + '|' + r.ts;
@@ -1588,9 +1548,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
         '<td>'+esc(fmtTs(r.ts))+'</td><td>'+esc(labelOf(r.code))+'</td><td class="num"><b>'+esc(totalOf(r))+'</b></td>' +
         cell(secs,'vocab') + cell(secs,'reading') + cell(secs,'listening') +
         '<td>'+(r.complete?'<span class="pill ok">完整</span>':'<span class="pill off">未完整</span>') +
-        (r.items?'':' <span class="pill off" title="旧记录没有题目明细">无明细</span>') + '</td></tr>';
+        (r.items?'':' <span class="pill off" title="旧记录没有题目明细">无明细</span>') + '</td>' +
+        '<td class="num"><button class="del" data-key="'+esc(k)+'" title="'+(r.from==='dir'?'从 quiz/history 删除这份存档':'移除这条拖入的记录')+'">删除</button></td></tr>';
     });
-    html += '</tbody></table></div><div class="hint">共 '+records.length+' 条记录（含未完整）· 点击一行切换上方扇形图与错题索引 · 按时间倒序。</div>';
+    html += '</tbody></table></div><div class="hint">共 '+records.length+' 条记录（含未完整）· 最多显示 5 条，其余滚轮查看 · 点击一行切换上方扇形图与错题索引 · 「删除」会删掉 quiz/history 里对应的 JSON 文件 · 按时间倒序。</div>';
     $('recList').innerHTML = html;
     Array.prototype.forEach.call($('recList').querySelectorAll('tr.rec'), function(tr){
       tr.onclick = function(){
@@ -1600,6 +1561,40 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
         renderSelected();
       };
     });
+    Array.prototype.forEach.call($('recList').querySelectorAll('.del'), function(btn){
+      btn.onclick = function(ev){
+        ev.stopPropagation();
+        deleteRec(btn.getAttribute('data-key'));
+      };
+    });
+  }
+
+  // 删除一条记录：文件夹里的删对应 JSON 文件（需要写入权限），拖入的只从当前页面移除
+  async function deleteRec(key){
+    var rec = findRec(key);
+    if(!rec) return;
+    var label = labelOf(rec.code) + ' · ' + fmtTs(rec.ts);
+    if(rec.from === 'dir'){
+      if(!confirm('删除这条记录？\n\n' + label + '\n将删除 quiz/history 里的文件：' + (rec.file || '') + '\n删除后不可恢复。')) return;
+      try{
+        if(!dirHandle) throw new Error('文件夹未打开');
+        var perm = 'granted';
+        if(dirHandle.queryPermission) perm = await dirHandle.queryPermission({mode:'readwrite'});
+        if(perm !== 'granted' && dirHandle.requestPermission) perm = await dirHandle.requestPermission({mode:'readwrite'});
+        if(perm !== 'granted') throw new Error('未获得文件夹写入权限');
+        await dirHandle.removeEntry(rec.file);
+        dirRecs = dirRecs.filter(function(r){ return !(r.code===rec.code && r.ts===rec.ts && r.file===rec.file); });
+        srcInfo.dir = ' · ' + dirRecs.length + ' 份 JSON';
+        refreshAll();
+      }catch(e){
+        alert('删除失败：' + (e && e.message ? e.message : e) + '\n请再点一次「打开文件夹」并允许修改文件，或手动到 quiz/history 里删除该 JSON。');
+      }
+    }else{
+      if(!confirm('移除这条拖入的记录？\n\n' + label + '\n（只从当前页面移除，不影响磁盘文件）')) return;
+      fileRecs = fileRecs.filter(function(r){ return !(r.code===rec.code && r.ts===rec.ts && r.file===rec.file); });
+      srcInfo.files = fileRecs.length;
+      refreshAll();
+    }
   }
 
   // ---------- 高频错题汇总 ----------
@@ -1647,21 +1642,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
   function srcText(){
     var parts = [];
     parts.push(dirHandle ? ('文件夹「'+dirHandle.name+'」'+(srcInfo.dir || ' · 未读取')) : '未打开文件夹');
-    if(srcInfo.files) parts.push('导入 '+srcInfo.files+' 份');
-    parts.push('浏览器存档 '+srcInfo.local+' 条');
+    if(srcInfo.files) parts.push('拖入 '+srcInfo.files+' 份');
     return parts.join(' ｜ ') + ' → 合并后 '+records.length+' 条';
   }
 
   function refreshAll(){
     mergeAll();
-    srcInfo.local = localRecs.length;
     $('srcstat').textContent = srcText();
     var has = records.length > 0;
     $('empty').style.display = has ? 'none' : '';
     $('dash').style.display = has ? '' : 'none';
-    // 还没成功打开文件夹时，提示当前记录只是浏览器存档
-    var dirOk = !!(dirHandle && srcInfo.dir.indexOf('份 JSON') >= 0);
-    if($('tipbar')) $('tipbar').style.display = (has && !dirOk) ? '' : 'none';
     if(!has){ selectedKey = null; return; }
     if(!selectedKey || !findRec(selectedKey)){
       var c = records.filter(function(r){ return r.complete; });
@@ -1719,7 +1709,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
   };
 
   $('reloadBtn').onclick = function(){
-    localRecs = loadLocal();
     loadBoundDir(true).then(function(){ refreshAll(); });
   };
 
@@ -1729,8 +1718,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       try{
         var txt = await fs[i].text();
         var obj = JSON.parse(txt);
-        var rec = parseRecord(obj, '导入');
-        if(rec){ rec.file = fs[i].name; fileRecs.push(rec); ok++; } else fail++;
+        var rec = parseRecord(obj, '拖入');
+        if(rec){ rec.file = fs[i].name; rec.from = 'drag'; fileRecs.push(rec); ok++; } else fail++;
       }catch(e){ fail++; }
     }
     var seen = {};
@@ -1750,8 +1739,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
 
   // ---------- 启动 ----------
   (function init(){
-    localRecs = loadLocal();
-    srcInfo.local = localRecs.length;
     refreshAll();
     fsGetHandle().then(function(h){
       if(!h) return;
