@@ -124,6 +124,9 @@ tr.rec.sel td .pill{background:#fff;color:var(--red);border-color:#fff}
 .del{font:inherit;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--muted);cursor:pointer;white-space:nowrap}
 .del:hover{border-color:var(--red);color:var(--red)}
 tr.rec.sel td .del{background:#fff;color:var(--red);border-color:#fff}
+.cont{font:inherit;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--red);background:var(--red);color:#fff;cursor:pointer;white-space:nowrap;margin-right:4px}
+.cont:hover{opacity:.88}
+tr.rec.sel td .cont{background:#fff;color:var(--red);border-color:#fff}
 .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .chips-k{font-size:12px;color:var(--muted);margin-right:2px}
 .chip{border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer}
@@ -165,7 +168,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
 
   <div class="empty" id="empty">
     <b>还没有做题记录。</b><br>
-    1. 在模拟考页<b>交卷</b>时（完整做完或未完整做完都行），会提示选择一次 <code>quiz/history</code> 文件夹并允许访问——之后每次交卷都会自动把本次成绩保存成 JSON 到这里；<b>未完整做完的也会保存</b>，只是不计入做题次数 / 最高 / 平均 / 趋势 / 高频错题等统计（如果点了取消，则改为自动下载 <code>n2-考次-时间.json</code>，把它放进 <code>quiz/history</code> 即可）。<br>
+    1. 在模拟考页点「<b>交卷 / 暂存</b>」→ 选「交卷」或「暂存」时，会提示选择一次 <code>quiz/history</code> 文件夹并允许访问——之后每次交卷 / 暂存都会自动保存一份 JSON 到这里。未完整做完或暂存的不计入做题次数 / 最高 / 平均 / 趋势 / 高频错题等统计；暂存和未完整的记录可以在本页点「<b>继续</b>」接着做（如果点了取消，则改为自动下载 JSON，把它放进 <code>quiz/history</code> 即可）。<br>
     2. 点上方「打开文件夹」，选择 <code>quiz/history</code>（<b>只读</b>，不会改文件；默认定位到上次的文件夹），页面会读取其中所有 JSON。<br>
     3. 也可以把 JSON 文件直接拖到本页。
   </div>
@@ -277,7 +280,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       var ts = obj.ts || r.ts || 0;
       return {code:code, ts:ts, answers:obj.answers, result:r,
               items:Array.isArray(obj.items) && obj.items.length ? obj.items : null,
-              complete:complete, file:'', from:''};
+              complete:complete, file:'', from:'',
+              draft: obj.draft === true,
+              timer: (obj.timer && typeof obj.timer === 'object') ? obj.timer : null};
     }catch(e){ return null; }
   }
 
@@ -296,7 +301,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       list.forEach(function(r){
         var k = r.code + '|' + r.ts, ex = map[k];
         var rr = {code:r.code, ts:r.ts, answers:r.answers, result:r.result, items:r.items,
-                  complete:r.complete, file:r.file||'', from:r.from||'', _pri:pri};
+                  complete:r.complete, file:r.file||'', from:r.from||'', draft:!!r.draft, timer:r.timer||null, _pri:pri};
         if(!ex){ map[k] = rr; return; }
         var better = (!ex.items && rr.items) || (!!ex.items === !!rr.items && pri > ex._pri);
         if(better){ rr._pri = pri; map[k] = rr; }
@@ -393,11 +398,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
     var latest = records.length ? records[0] : null;
     var inc = records.length - counted.length;
     var tiles = [
-      ['完整做完', counted.length + ' 次', inc>0 ? ('另有 '+inc+' 条未完整记录，不计次数') : '全部记录均为完整做完'],
+      ['完整做完', counted.length + ' 次', inc>0 ? ('另有 '+inc+' 条未完整 / 暂存记录，不计次数') : '全部记录均为完整做完'],
       ['最高总分', best===null ? '—' : best + ' 分', '估算分 · 满分 180'],
       ['平均总分', avg===null ? '—' : avg + ' 分', counted.length ? ('按 '+counted.length+' 次完整记录') : ''],
       ['覆盖试卷', Object.keys(papers).length + ' 套', '同一套卷可多次刷'],
-      ['最近一次', latest ? fmtShort(latest.ts) : '—', latest ? (labelOf(latest.code)+' · '+totalOf(latest)+' 分'+(latest.complete ? '' : '（未完整）')) : '']
+      ['最近一次', latest ? fmtShort(latest.ts) : '—', latest ? (labelOf(latest.code)+' · '+totalOf(latest)+' 分'+(latest.complete ? '' : (latest.draft ? '（暂存）' : '（未完整）'))) : '']
     ];
     $('stats').innerHTML = tiles.map(function(t){
       return '<div class="stat"><div class="st-k">'+esc(t[0])+'</div><div class="st-v">'+esc(t[1])+'</div><div class="st-s">'+esc(t[2])+'</div></div>';
@@ -441,7 +446,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       return {label:SEC_LABEL[s], value:x.est||0, unit:' 分', colorVar:'--c-'+s, sub:(x.right||0)+'/'+(x.total||0)+' 题'};
     });
     $('pieScore').innerHTML = '<div class="panel-sub">'+esc(labelOf(rec.code))+' · '+esc(fmtTs(rec.ts))+(rec.complete?'':' · 未完整')+'</div>' +
-      (rec.complete ? '' : '<div class="hint">该次未完整作答，扇形图只反映已作答部分。</div>') +
+      (rec.complete ? '' : '<div class="hint">'+(rec.draft?'该次为暂存（未交卷），':'该次未完整作答，')+'扇形图只反映已作答部分。</div>') +
       donutSVG(segs, String(totalOf(rec)), '/ 180 分');
   }
 
@@ -485,7 +490,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
     if(!rec){ $('detailPanel').style.display = 'none'; return; }
     $('detailPanel').style.display = '';
     $('detailTitle').textContent = labelOf(rec.code) + ' · ' + fmtTs(rec.ts);
-    var meta = '<span class="pill '+(rec.complete?'ok':'off')+'">'+(rec.complete?'完整做完 · 计入 1 次':'未完整作答 · 不计次数')+'</span>' +
+    var meta = '<span class="pill '+(rec.complete?'ok':(rec.draft?'warn':'off'))+'">'+(rec.complete?'完整做完 · 计入 1 次':(rec.draft?'暂存（未交卷）· 不计次数':'未完整作答 · 不计次数'))+'</span>' +
                '<span class="meta-t">总分 '+esc(totalOf(rec))+' / 180 · 作答 '+esc(rec.result.answered==null?'—':rec.result.answered)+' / '+esc(rec.result.total||sumSec(rec))+' 题</span>';
     var wa = wrongItems(rec);
     if(!wa){
@@ -573,11 +578,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       html += '<tr class="rec'+(k===selectedKey?' sel':'')+'" data-key="'+esc(k)+'">' +
         '<td>'+esc(fmtTs(r.ts))+'</td><td>'+esc(labelOf(r.code))+'</td><td class="num"><b>'+esc(totalOf(r))+'</b></td>' +
         cell(secs,'vocab') + cell(secs,'reading') + cell(secs,'listening') +
-        '<td>'+(r.complete?'<span class="pill ok">完整</span>':'<span class="pill off">未完整</span>') +
+        '<td>'+(r.draft?'<span class="pill warn">暂存</span>':(r.complete?'<span class="pill ok">完整</span>':'<span class="pill off">未完整</span>')) +
         (r.items?'':' <span class="pill off" title="旧记录没有题目明细">无明细</span>') + '</td>' +
-        '<td class="num"><button class="del" data-key="'+esc(k)+'" title="'+(r.from==='dir'?'从 quiz/history 删除这份存档':'移除这条拖入的记录')+'">删除</button></td></tr>';
+        '<td class="num">' +
+          (r.complete ? '' : '<button class="cont" data-key="'+esc(k)+'" title="把这条件作答恢复到考卷页继续做">继续</button>') +
+          '<button class="del" data-key="'+esc(k)+'" title="'+(r.from==='dir'?'从 quiz/history 删除这份存档':'移除这条拖入的记录')+'">删除</button></td></tr>';
     });
-    html += '</tbody></table></div><div class="hint">共 '+records.length+' 条记录（含未完整）· 最多显示 5 条，其余滚轮查看 · 点击一行切换上方扇形图与错题索引 · 「删除」会删掉 quiz/history 里对应的 JSON 文件 · 按时间倒序。</div>';
+    html += '</tbody></table></div><div class="hint">共 '+records.length+' 条记录（含未完整 / 暂存）· 最多显示 5 条，其余滚轮查看 · 点击一行切换上方扇形图与错题索引 · 「继续」会把这条件作答和剩余时间恢复到考卷页接着做 · 「删除」会删掉 quiz/history 里对应的 JSON 文件 · 按时间倒序。</div>';
     $('recList').innerHTML = html;
     Array.prototype.forEach.call($('recList').querySelectorAll('tr.rec'), function(tr){
       tr.onclick = function(){
@@ -593,6 +600,32 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
         deleteRec(btn.getAttribute('data-key'));
       };
     });
+    Array.prototype.forEach.call($('recList').querySelectorAll('.cont'), function(btn){
+      btn.onclick = function(ev){
+        ev.stopPropagation();
+        continueRec(btn.getAttribute('data-key'));
+      };
+    });
+  }
+
+  // 继续做卷：把该条记录的作答和剩余时间写进浏览器草稿，再跳到对应考卷页
+  function continueRec(key){
+    var rec = findRec(key);
+    if(!rec) return;
+    var st = {answers: rec.answers || {}, started: true, useMinutes: {}};
+    if(rec.timer){
+      var t = {};
+      [1,2].forEach(function(k){
+        var c = rec.timer[k] || rec.timer[String(k)];
+        if(c && typeof c.left === 'number') t[k] = {left: Math.max(0, Math.floor(c.left)), running:false};
+      });
+      if(t[1] || t[2]) st.clock = t;
+    }
+    try{ localStorage.setItem('runjp.n2.' + rec.code + '.v1', JSON.stringify(st)); }catch(e){
+      alert('无法写入浏览器草稿：' + (e && e.message ? e.message : e));
+      return;
+    }
+    location.href = '../' + rec.code + '/index.html?resume=' + rec.ts;
   }
 
   // 删除一条记录：文件夹里的删对应 JSON 文件（需要写入权限），拖入的只从当前页面移除
