@@ -160,15 +160,42 @@ audio{height:38px}
 #result button.red{background:#e60012;border-color:#e60012;color:#fff}
 #result button:hover{opacity:.9}
 
-/* ===== 单页 / 双页（两栏）显示 ===== */
+/* ===== 单页 / 双页显示 =====
+   双页 = 相邻两题左右并排（不是上下分栏）；読解 = 左文章、右问题与选项 */
 body.layout-double #main{max-width:1340px}
-body.layout-double .tabpage.show{column-count:2;column-gap:22px}
-body.layout-double .tabpage.show .xq{break-inside:avoid}
-body.layout-double .tabpage.show .xgh{break-inside:avoid}
-body.layout-double #sec-reading .xq{break-inside:auto}
+
+/* 言語知識・聴解：同一题组内相邻两题左右并排 */
+body.layout-double #sec-vocab .xgrp,
+body.layout-double #sec-listening .xgrp{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;align-items:start}
+body.layout-double #sec-vocab .xgrp>.xgh,
+body.layout-double #sec-listening .xgrp>.xgh{grid-column:1/-1}
+body.layout-double #sec-vocab .xgrp>.xq,
+body.layout-double #sec-listening .xgrp>.xq{min-width:0}
+/* 落单的最后一题（奇数题 / 只有一题如問題9）整行显示 */
+body.layout-double #sec-vocab .xgrp>.xq:last-child:nth-child(even),
+body.layout-double #sec-listening .xgrp>.xq:last-child:nth-child(even){grid-column:1/-1}
+
+/* 読解：左栏文章（吸顶，内部滚动），右栏问题与选项（rwrap 内直接子级为 .pmode / .q / .optgrp） */
+body.layout-double #sec-reading .xs.xr>.rwrap{
+  display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);column-gap:24px;align-items:start;
+  max-width:none;margin:0;padding:16px 16px 30px;border-radius:12px}
+body.layout-double #sec-reading .xs.xr>.rwrap>.segmented{grid-column:1/-1}
+body.layout-double #sec-reading .xs.xr>.rwrap>.pmode{
+  grid-column:1;grid-row:1/span 12;align-self:start;position:sticky;
+  top:calc(var(--bar-h) + 14px);max-height:calc(100vh - var(--bar-h) - 34px);overflow:auto;
+  overscroll-behavior:contain;padding-right:2px}
+body.layout-double #sec-reading .xs.xr>.rwrap>.q,
+body.layout-double #sec-reading .xs.xr>.rwrap>.optgrp{grid-column:2;min-width:0}
+
 @media (max-width:1000px){
   body.layout-double #main{max-width:900px}
-  body.layout-double .tabpage.show{column-count:1}
+  body.layout-double #sec-vocab .xgrp,
+  body.layout-double #sec-listening .xgrp{grid-template-columns:1fr}
+  body.layout-double #sec-vocab .xgrp>.xq,
+  body.layout-double #sec-listening .xgrp>.xq{grid-column:auto}
+  body.layout-double #sec-reading .xs.xr>.rwrap{display:block}
+  body.layout-double #sec-reading .xs.xr>.rwrap>.pmode{position:static;max-height:none;overflow:visible;padding-right:0}
 }
 
 /* ===== 答题卡（右侧快速切题；浮在右侧，不影响正文居中） ===== */
@@ -211,7 +238,7 @@ body.card-open #card{display:block}
   <span class="sp"></span>
   <span id="clock">--:--</span>
   <button id="cardBtn" title="显示 / 隐藏答题卡（快速跳题）">答题卡</button>
-  <button id="layoutBtn" title="切换单页 / 双页显示">双页</button>
+  <button id="layoutBtn" title="切换单页 / 双页（双页：相邻两题左右并排；読解左文右题）">双页</button>
   <button id="themeBtn" title="切换深浅色">深色</button>
   <button id="startBtn">开始计时</button>
   <button id="submitBtn">交卷</button>
@@ -1075,7 +1102,7 @@ body.card-open #card{display:block}
     var dbl = mode === 'double';
     document.body.classList.toggle('layout-double', dbl);
     layoutBtn.textContent = dbl ? '单页' : '双页';
-    layoutBtn.title = dbl ? '当前双页显示，点击切换为单页' : '当前单页显示，点击切换为双页';
+    layoutBtn.title = dbl ? '当前双页显示（相邻两题并排 / 読解左文右题），点击切换为单页' : '当前单页显示，点击切换为双页';
     layoutBtn.classList.toggle('on', dbl);
     if(save){ try{ localStorage.setItem(LAYOUT_KEY, mode); }catch(e){} }
     // 双页模式更宽，窄屏放不下答题卡：进入双页时自动收起（仍可手动点「答题卡」浮层打开）
