@@ -462,7 +462,8 @@ html[data-theme="dark"] .xq .xv,html[data-theme="dark"] .xq .xg{background:trans
 .qhead{font-size:17px;line-height:1.8;color:var(--pg-text)}
 .qhead .qno{display:inline-block;background:#e60012;color:#fff;border-radius:8px;
   padding:1px 8px;font-weight:800;margin-right:6px;font-size:14px}
-.qhead .blank{background:var(--pg-blank);border-radius:4px;padding:0 4px}
+.qhead .blank,.qhead .blank.sm{background:var(--pg-picked);color:var(--pg-picked-line);border-bottom:0;
+  border-radius:6px;padding:0 6px;font-weight:800}
 
 /* 阅读 */
 .rwrap{margin:4px 0}
