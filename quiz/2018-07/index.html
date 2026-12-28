@@ -266,11 +266,12 @@ body.card-open #card{display:block}
   <button id="tab2">Ⅱ 聴解</button>
   <span class="stat" id="stat"></span>
   <span class="sp"></span>
-  <span id="clock">--:--</span>
   <button id="cardBtn" title="显示 / 隐藏答题卡（快速跳题）">答题卡</button>
   <button id="layoutBtn" title="切换单页 / 双页（双页：相邻两题左右并排；読解左文右题）">双页</button>
   <button id="themeBtn" title="切换深浅色">深色</button>
+  <span id="clock">--:--</span>
   <button id="startBtn">开始计时</button>
+  <button id="resetBtn" title="重置计时并清空整张卷子的作答">重置</button>
   <button id="submitBtn">交卷</button>
 </div>
 
@@ -1206,6 +1207,39 @@ body.card-open #card{display:block}
     c.running = !c.running;
     if(c.running){ startTick(); state.started = true; }
     updateClock();
+  };
+
+  // ---------- 重置：时间 + 整张卷子（清空答案、草稿、成绩弹窗；不动 quiz/history 里的历史存档） ----------
+  function clearDraftBackup(){
+    try{
+      var req = indexedDB.open('runJP', 1);
+      req.onupgradeneeded = function(){ if(!req.result.objectStoreNames.contains('n2')) req.result.createObjectStore('n2'); };
+      req.onsuccess = function(){
+        try{ req.result.transaction('n2','readwrite').objectStore('n2').delete('n2-'+CODE); }catch(e){}
+      };
+    }catch(e){}
+  }
+  document.getElementById('resetBtn').onclick = function(){
+    var done = Object.keys(state.answers).length;
+    var msg = '重置整张卷子？\n\n' +
+              (done ? '会清空已作答的 ' + done + ' 题答案，' : '') +
+              '并把 Ⅰ / Ⅱ 的计时都恢复到 ' + fmt(TIMER[1]) + ' / ' + fmt(TIMER[2]) + '。\n' +
+              '（浏览器里的作答草稿会删除；已保存到 quiz/history 的交卷记录不受影响）';
+    if(!window.confirm(msg)) return;
+    clearInterval(tick);
+    clock = {1:{left:TIMER[1], running:false}, 2:{left:TIMER[2], running:false}};
+    state = {answers:{}, started:false, useMinutes:{}};
+    groups.forEach(function(g){ g.opts.forEach(function(o){ o.classList.remove('picked'); }); });
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    clearDraftBackup();
+    lastResult = null; lastNotice = null;
+    var resEl = document.getElementById('result'); if(resEl) resEl.classList.remove('show');
+    var au = document.getElementById('autosave'); if(au){ au.textContent = ''; au.classList.remove('ok'); }
+    setCurrent(null);
+    updateStat();
+    showTab(1);
+    updateClock();
+    window.scrollTo(0,0);
   };
 
   // ---------- 交卷（计数规则：三科全部题目都作答、完整做完，才计入 1 次做题次数） ----------
