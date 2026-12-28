@@ -195,6 +195,24 @@ audio{height:38px}
 #actionModal button.red{background:#e60012;border-color:#e60012;color:#fff}
 #actionModal button:hover{opacity:.9}
 
+/* ===== 完整听力（聴解最上方） ===== */
+#fullListen{background:var(--pg-card);color:var(--pg-text);border:1px solid var(--pg-card-line);border-radius:18px;
+  padding:16px 20px 14px;margin:18px 0 8px;box-shadow:var(--pg-shadow)}
+#fullListen .fl-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#fullListen .fl-title{font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:8px}
+#fullListen .fl-title::before{content:"";width:8px;height:18px;border-radius:4px;background:#e60012;display:inline-block}
+#fullListen .fl-sub{font-size:12px;color:var(--pg-dim)}
+#fullListen .fl-pos{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--pg-muted);font-variant-numeric:tabular-nums}
+#fullListen #flAudio{width:100%;height:42px;display:block}
+#fullListen .fl-now{margin-top:8px;font-size:14px;font-weight:700;color:var(--pg-text)}
+#fullListen .fl-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#fullListen .fl-ctrl button{background:var(--pg-opt-bg);color:var(--pg-text);border:1px solid var(--pg-line);border-radius:999px;
+  padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+#fullListen .fl-ctrl button:hover{border-color:#e60012;color:#e60012}
+#fullListen .fl-ctrl button:disabled{opacity:.4;cursor:default}
+#fullListen .fl-gap{font-size:12.5px;color:var(--pg-muted);display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+#fullListen .fl-hint{font-size:11.5px;color:var(--pg-dim);line-height:1.6}
+
 /* ===== 单页 / 双页显示 =====
    双页 = 相邻两题左右并排（不是上下分栏）；読解 = 左文章、右问题与选项 */
 body.layout-double #main{max-width:1340px}
@@ -384,7 +402,23 @@ body.card-open #card{display:block}
 </section></div>
   </section>
   <section class="tabpage" id="page2">
-    <div id="sec-listening" data-key="listening"><section class="xgrp" aria-labelledby="m1"><h2 id="m1" class="xgh">問題1<span class="xgk">課題理解</span></h2>
+    <div id="sec-listening" data-key="listening">
+      <div id="fullListen" aria-label="完整听力">
+        <div class="fl-head">
+          <span class="fl-title">完整听力</span>
+          <span class="fl-sub">按考试顺序连续播放全部听力音频</span>
+          <span class="fl-pos" id="flPos"></span>
+        </div>
+        <audio id="flAudio" controls preload="none"></audio>
+        <div class="fl-now" id="flNow"></div>
+        <div class="fl-ctrl">
+          <button type="button" id="flPrev">← 上一段</button>
+          <button type="button" id="flNext">下一段 →</button>
+          <label class="fl-gap"><input type="checkbox" id="flGap" checked> 段间停顿 2 秒</label>
+          <span class="fl-hint">点播放从第 1 段开始连续播到最后一题；也可用上一段 / 下一段切换。</span>
+        </div>
+      </div>
+      <section class="xgrp" aria-labelledby="m1"><h2 id="m1" class="xgh">問題1<span class="xgk">課題理解</span></h2>
 <article class="xq" id="l1-1" data-sec="listening"><h3 class="xq-h"><a class="xq-no" href="#l1-1">第1題</a><span class="xq-kind">課題理解</span></h3><div class="xs xl"><div class="anki-card nofuri"><div class="center"><span class="audio-label">▶ 全文音訊</span><audio controls src="../../papers/N2/2026-07/audio/b8e159c629155eda.mp3" style="width:100%;max-width:340px;height:38px" preload="none"></audio></div>
  <p class="q-text"><span></span></p>
  <div class="optbox"><ul class="options"><li data-no="1" data-correct="0"><span class="num">1</span><span class="otx">グラスを受け取りに行く</span><span class="mark"></span></li>
@@ -825,7 +859,8 @@ body.card-open #card{display:block}
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/7c98f5564102f43b.mp3">▶</button><span style="display:none"></span><span class="who f">女</span><div class="txt"><span class="jp masked">そう。</span><span class="cn2 masked">是嗎。</span></div></div>
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/e274e3dfa3523647.mp3">▶</button><span style="display:none"></span><span class="who q">問1</span><div class="txt"><span class="jp masked"><ruby>女<rt>おんな</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>はどこのお<ruby>雑煮<rt>ぞうに</rt></ruby>が<ruby>食べ<rt>たべ</rt></ruby>たいですか？</span><span class="cn2 masked">女子想喫哪裡的雜煮？</span></div></div>
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/911cbe1cf7aa7fe6.mp3">▶</button><span style="display:none"></span><span class="who q">問2</span><div class="txt"><span class="jp masked"><ruby>男<rt>おとこ</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>はどこのお<ruby>雑煮<rt>ぞうに</rt></ruby>が<ruby>食べ<rt>たべ</rt></ruby>たいですか？</span><span class="cn2 masked">男子想喫哪裡的雜煮？</span></div></div><hr class="divider"><div class="qblock"><p class="qb-h">質問1</p><details open><summary>🎯 解析</summary><div class="body"><p>先把播音員給的<b>四地對照表</b>記住，這是解題的底圖：<br>　·　<b>東部</b>：醤油味 ＋ 野菜・鶏肉　·　<b>西部</b>：醤油味 ＋ 鮭などの魚<br>　·　<b>北部</b>：海苔だけ（野菜も魚も入っていない）　·　<b>南部</b>：<u>味噌</u>味 ＋ 野菜だけ<br>女方的條件只有一句：「うちは<u>醤油味だから</u>、<u>味噌味のが食べてみたい</u>」——<b>想喫自家沒有的味噌味</b>。<br>四地裡<b>唯一用味噌的是南部</b> → <span class="right">答案4</span>。<br>　⚠ 她的理由是<b>「因為家裡是醬油味」</b>——這是個<b>排除式</b>的選擇理由，不是喜歡味噌本身。聽 統合理解 時，<b>「〜だから」後面接的常常正是篩選條件。</b></p></div></details></div><div class="qblock"><p class="qb-h">質問2</p><details open><summary>🎯 解析</summary><div class="body"><p>男方給了<b>兩個條件</b>，必須同時滿足：<br>　·　<b>條件①</b>：「あっさりしてるのが好き…だから<u>味噌より醤油</u>かな？」→ <b>醤油味</b>（排除南部）；<br>　·　<b>條件②</b>：「<u>魚が好きだから魚が入ってるの</u>を食べてみたい」→ <b>要有魚</b>。<br>醤油 ＋ 魚 ＝ <span class="right">西部，答案2</span>。<br>　⚠ 女方隨後拋出了一個<b>強幹擾</b>：「あっさりした味が好きなら<u>海苔が入ってるの</u>もいいんじゃない？」——把他往<b>北部</b>引。但男方明確回絕：「珍しいから気になるけど、<u>海苔しか入ってないんじゃねえ</u>」。<br><b>「〜んじゃねえ」（＝〜のではね）是拖著不說完的委婉否定</b>，意思是「只有海苔的話就……（算了）」。<b>統合理解的最後一句經常就是這種「說半句的否定」，漏掉它就會選錯。</b><br>　⚠ 另外注意：東部也是醤油味，但配的是<b>鶏肉</b>不是魚，所以<b>只滿足條件①的東部同樣出局</b>——兩個條件缺一不可。</p></div></details></div><details><summary>📝 語法（本題）</summary><div class="body"><div class="gram"><b>〜より〜かな</b>：比起…還是…吧（<b>二選一的偏好</b>）。</div><div class="gram"><b>あっさりしている</b>：清淡。</div><div class="gram"><b>〜しか〜ない</b>：只有…。★男方用它表達「不夠」。</div><div class="gram"><b>〜んじゃねえ</b>：…的話就……（<b>說半句的委婉否定</b>）。</div><div class="gram"><b>〜に対（たい）して</b>：與此相對（<b>播音員用它切換地區</b>）。</div></div></details><details><summary>📖 重點單詞 / 敬語</summary><div class="body"><div class="vocab-row"><span class="w"><span class="v-tag v-guan">慣用搭配</span>気（き）になる</span><span>在意、好奇想試試</span></div><div class="vocab-row"><span class="w"><span class="v-tag v-guan">慣用搭配</span>〜といえば</span><span>說到……（引出話題）</span></div><div class="vocab-row"><span class="w">お雑煮（ぞうに）</span><span>雜煮（日本新年的湯菜）。</span></div><div class="vocab-row"><span class="w">醤油（しょうゆ）</span><span>醬油。</span></div><div class="vocab-row"><span class="w">味噌（みそ）</span><span>味噌。</span></div><div class="vocab-row"><span class="w">鮭（さけ）</span><span>鮭魚。</span></div><div class="vocab-row"><span class="w">海苔（のり）</span><span>海苔。</span></div><div class="vocab-row"><span class="w">味付（あじつ）け</span><span>調味。</span></div><div class="vocab-row"><span class="w">お宅（たく）</span><span>（敬稱）府上、您家</span></div></div></details></div></div></details></div></article>
-</section></div>
+</section>
+    </div>
   </section>
 </div>
 
@@ -1594,6 +1629,72 @@ body.card-open #card{display:block}
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   };
   applyTheme(document.documentElement.dataset.theme || 'light');
+
+  // ---------- 完整听力：按考试顺序连续播放全部听力音频 ----------
+  (function initFullListen(){
+    var box = document.getElementById('fullListen');
+    if(!box) return;
+    var list = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq'), function(art){
+      var a = art.querySelector('audio');
+      if(!a) return;
+      var src = a.getAttribute('src');
+      if(!src) return;
+      var no = art.querySelector('.xq-no'), kind = art.querySelector('.xq-kind');
+      var grp = art.closest ? art.closest('.xgrp') : null;
+      var gh = grp ? grp.querySelector('.xgh') : null;
+      var head = '';
+      if(gh){
+        var c = gh.cloneNode(true), k = c.querySelector('.xgk');
+        if(k) k.remove();
+        head = cleanText(c.textContent);
+      }
+      var parts = [head, kind ? cleanText(kind.textContent) : '', no ? cleanText(no.textContent) : ''].filter(Boolean);
+      list.push({src:src, label:parts.join(' · ')});
+    });
+    if(!list.length){ box.style.display = 'none'; return; }
+    var au = document.getElementById('flAudio');
+    var pos = document.getElementById('flPos'), now = document.getElementById('flNow');
+    var gapCb = document.getElementById('flGap');
+    var prevB = document.getElementById('flPrev'), nextB = document.getElementById('flNext');
+    var idx = 0, gapTimer = null;
+    function stopGap(){ if(gapTimer){ clearTimeout(gapTimer); gapTimer = null; } }
+    function render(){
+      pos.textContent = '第 ' + (idx+1) + ' / ' + list.length + ' 段';
+      now.textContent = list[idx].label || ('第 ' + (idx+1) + ' 段');
+      prevB.disabled = idx <= 0;
+      nextB.disabled = idx >= list.length - 1;
+      box.setAttribute('data-idx', idx);
+    }
+    function load(i, play){
+      stopGap();
+      idx = Math.max(0, Math.min(list.length - 1, i));
+      au.src = list[idx].src;
+      render();
+      if(play){ try{ var pr = au.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){} }
+    }
+    function playNext(){
+      if(idx >= list.length - 1){ render(); return; }
+      load(idx + 1, true);
+    }
+    au.addEventListener('ended', function(){
+      if(idx >= list.length - 1) return;
+      if(gapCb && gapCb.checked){ stopGap(); gapTimer = setTimeout(playNext, 2000); }
+      else playNext();
+    });
+    au.addEventListener('pause', stopGap);
+    au.addEventListener('play', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
+        if(!a.paused){ try{ a.pause(); }catch(e){} }
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
+      a.addEventListener('play', function(){ if(!au.paused){ try{ au.pause(); }catch(e){} } });
+    });
+    prevB.onclick = function(){ load(idx - 1, true); };
+    nextB.onclick = function(){ load(idx + 1, true); };
+    load(0, false);
+  })();
 
   showTab(1);
   updateClock();

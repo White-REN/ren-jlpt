@@ -195,6 +195,24 @@ audio{height:38px}
 #actionModal button.red{background:#e60012;border-color:#e60012;color:#fff}
 #actionModal button:hover{opacity:.9}
 
+/* ===== 完整听力（聴解最上方） ===== */
+#fullListen{background:var(--pg-card);color:var(--pg-text);border:1px solid var(--pg-card-line);border-radius:18px;
+  padding:16px 20px 14px;margin:18px 0 8px;box-shadow:var(--pg-shadow)}
+#fullListen .fl-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#fullListen .fl-title{font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:8px}
+#fullListen .fl-title::before{content:"";width:8px;height:18px;border-radius:4px;background:#e60012;display:inline-block}
+#fullListen .fl-sub{font-size:12px;color:var(--pg-dim)}
+#fullListen .fl-pos{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--pg-muted);font-variant-numeric:tabular-nums}
+#fullListen #flAudio{width:100%;height:42px;display:block}
+#fullListen .fl-now{margin-top:8px;font-size:14px;font-weight:700;color:var(--pg-text)}
+#fullListen .fl-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#fullListen .fl-ctrl button{background:var(--pg-opt-bg);color:var(--pg-text);border:1px solid var(--pg-line);border-radius:999px;
+  padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+#fullListen .fl-ctrl button:hover{border-color:#e60012;color:#e60012}
+#fullListen .fl-ctrl button:disabled{opacity:.4;cursor:default}
+#fullListen .fl-gap{font-size:12.5px;color:var(--pg-muted);display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+#fullListen .fl-hint{font-size:11.5px;color:var(--pg-dim);line-height:1.6}
+
 /* ===== 单页 / 双页显示 =====
    双页 = 相邻两题左右并排（不是上下分栏）；読解 = 左文章、右问题与选项 */
 body.layout-double #main{max-width:1340px}
@@ -384,7 +402,23 @@ body.card-open #card{display:block}
 </section></div>
   </section>
   <section class="tabpage" id="page2">
-    <div id="sec-listening" data-key="listening"><section class="xgrp" aria-labelledby="m1"><h2 id="m1" class="xgh">問題1<span class="xgk">課題理解</span></h2>
+    <div id="sec-listening" data-key="listening">
+      <div id="fullListen" aria-label="完整听力">
+        <div class="fl-head">
+          <span class="fl-title">完整听力</span>
+          <span class="fl-sub">按考试顺序连续播放全部听力音频</span>
+          <span class="fl-pos" id="flPos"></span>
+        </div>
+        <audio id="flAudio" controls preload="none"></audio>
+        <div class="fl-now" id="flNow"></div>
+        <div class="fl-ctrl">
+          <button type="button" id="flPrev">← 上一段</button>
+          <button type="button" id="flNext">下一段 →</button>
+          <label class="fl-gap"><input type="checkbox" id="flGap" checked> 段间停顿 2 秒</label>
+          <span class="fl-hint">点播放从第 1 段开始连续播到最后一题；也可用上一段 / 下一段切换。</span>
+        </div>
+      </div>
+      <section class="xgrp" aria-labelledby="m1"><h2 id="m1" class="xgh">問題1<span class="xgk">課題理解</span></h2>
 <article class="xq" id="l1-1" data-sec="listening"><h3 class="xq-h"><a class="xq-no" href="#l1-1">第1題</a><span class="xq-kind">課題理解</span></h3><div class="xs xl"><div class="anki-card nofuri"><div class="center"><span class="audio-label">▶ 全文音訊</span><audio controls src="../../papers/N2/2012-07/audio/7919261e0cabbf87.mp3" style="width:100%;max-width:340px;height:38px" preload="none"></audio></div>
  <p class="q-text"><span></span></p>
  <div class="optbox"><ul class="options"><li data-no="1" data-correct="0"><span class="num">1</span><span class="otx">申し込み用紙</span><span class="mark"></span></li>
@@ -900,7 +934,8 @@ body.card-open #card{display:block}
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/67b16c6d645976b9.mp3">▶</button><span style="display:none"></span><span class="who f2">女2</span><div class="txt"><span class="jp masked">うん、<ruby>確か<rt>たしか</rt></ruby>にね。</span><span class="cn2 masked">嗯，確實啊。</span></div></div>
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/568cc05c8dc047ae.mp3">▶</button><span style="display:none"></span><span class="who q">問1</span><div class="txt"><span class="jp masked"><ruby>明日<rt>あす</rt></ruby>のデートに、どんな<ruby>色<rt>いろ</rt></ruby>の<ruby>服<rt>ふく</rt></ruby>を<ruby>着<rt>き</rt></ruby>て<ruby>行く<rt>いく</rt></ruby>といいですか。</span><span class="cn2 masked">明天約會，穿什麼顏色的衣服去好呢？</span></div></div>
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/2f1a3d6b7ce1559f.mp3">▶</button><span style="display:none"></span><span class="who q">問2</span><div class="txt"><span class="jp masked"><ruby>今日<rt>きょう</rt></ruby>の<ruby>夜<rt>よる</rt></ruby>は、どんな<ruby>色<rt>いろ</rt></ruby>の<ruby>物<rt>もの</rt></ruby>を<ruby>着<rt>き</rt></ruby>て<ruby>寝る<rt>ねる</rt></ruby>といいですか。</span><span class="cn2 masked">今天晚上，穿什麼顏色的衣服睡覺好呢？</span></div></div><hr class="divider"><div class="qblock"><p class="qb-h">質問1</p><details open><summary>🎯 解析</summary><div class="body"><p>先記住電台給的色彩功效：青＝<b>落ち着かせる</b>、赤＝<b>元気</b>、ピンク＝<b>優しい気持ち</b>、オレンジ＝<b>楽しい</b>。<br>關於明天約會：女1建議<b>「赤い服にして積極的な印象を」</b>，但當事人女2<b>「それより、やっぱり<u>優しさを強調したい</u>よね」</b>＝要突出溫柔。<b>優しい＝ピンク</b>（s351〜s352）。→ <span class="right">粉色（ピンク）</span>。答案3。（赤是女1的提議、被否，排除2。）</p></div></details></div><div class="qblock"><p class="qb-h">質問2</p><details open><summary>🎯 解析</summary><div class="body"><p>關於今晚睡覺：女1<b>「まずは<u>落ち着かなくちゃ</u>。今日の夜はよく寝たほうがいいんじゃない」</b>，女2<b>「うん、確かにね」</b>＝要讓心情平靜、睡個好覺。電台說<b>青＝気持ちを落ち着かせる色、よく眠れない時におすすめ</b>（s347〜s348）。→ <span class="right">藍色（青）</span>。答案1。</p></div></details></div><details><summary>📝 語法（本題）</summary><div class="body"><div class="gram"><b>〜を強調（きょうちょう）したい</b>：想突出/強調…。「優しさを強調したい」。★決定質問1＝ピンク。</div><div class="gram"><b>〜たほうがいい</b>：最好…。「よく寝たほうがいい」。★決定質問2＝青。</div><div class="gram"><b>〜なくちゃ</b>：必須…（＝なくては）。「落ち着かなくちゃ」。</div></div></details><details><summary>📖 重點單詞 / 敬語</summary><div class="body"><div class="vocab-row"><span class="w"><span class="v-tag v-shu">熟詞生義</span>〜にして</span><span>文中：<b>選定…（「赤い服にして」穿紅衣服）</b><span class="v-base">平時：做成</span></span></div><div class="vocab-row"><span class="w"><span class="v-tag v-guan">慣用搭配</span>〜にさせてくれる</span><span>讓（人）變得…。「楽しい気持ちにさせてくれます」</span></div><div class="vocab-row"><span class="w"><span class="v-tag v-guan">慣用搭配</span>そう言（い）えば</span><span>說起來（想起某事）</span></div><div class="vocab-row"><span class="w"><span class="v-tag v-guan">慣用搭配</span>何（なん）でもいいけど</span><span>（穿）什麼都行啦，不過</span></div><div class="vocab-row"><span class="w"><span class="v-tag v-suo">口語縮約</span>落（お）ち着（つ）かなくちゃ</span><span>＝落ち着かなくては（いけない），得先冷靜下來</span></div><div class="vocab-row"><span class="w">落（お）ち着（つ）く</span><span>平靜、鎮定。</span></div><div class="vocab-row"><span class="w">強調（きょうちょう）</span><span>強調。</span></div><div class="vocab-row"><span class="w">積極的（せっきょくてき）</span><span>積極的。</span></div><div class="vocab-row"><span class="w">印象（いんしょう）を与（あた）える</span><span>給人（某種）印象。</span></div><div class="vocab-row"><span class="w">気分（きぶん）</span><span>心情。</span></div><div class="vocab-row"><span class="w">調子（ちょうし）</span><span>（身心）狀態</span></div><div class="vocab-row"><span class="w">運（うん）</span><span>運氣</span></div></div></details></div></div></details></div></article>
-</section></div>
+</section>
+    </div>
   </section>
 </div>
 
@@ -1669,6 +1704,72 @@ body.card-open #card{display:block}
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   };
   applyTheme(document.documentElement.dataset.theme || 'light');
+
+  // ---------- 完整听力：按考试顺序连续播放全部听力音频 ----------
+  (function initFullListen(){
+    var box = document.getElementById('fullListen');
+    if(!box) return;
+    var list = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq'), function(art){
+      var a = art.querySelector('audio');
+      if(!a) return;
+      var src = a.getAttribute('src');
+      if(!src) return;
+      var no = art.querySelector('.xq-no'), kind = art.querySelector('.xq-kind');
+      var grp = art.closest ? art.closest('.xgrp') : null;
+      var gh = grp ? grp.querySelector('.xgh') : null;
+      var head = '';
+      if(gh){
+        var c = gh.cloneNode(true), k = c.querySelector('.xgk');
+        if(k) k.remove();
+        head = cleanText(c.textContent);
+      }
+      var parts = [head, kind ? cleanText(kind.textContent) : '', no ? cleanText(no.textContent) : ''].filter(Boolean);
+      list.push({src:src, label:parts.join(' · ')});
+    });
+    if(!list.length){ box.style.display = 'none'; return; }
+    var au = document.getElementById('flAudio');
+    var pos = document.getElementById('flPos'), now = document.getElementById('flNow');
+    var gapCb = document.getElementById('flGap');
+    var prevB = document.getElementById('flPrev'), nextB = document.getElementById('flNext');
+    var idx = 0, gapTimer = null;
+    function stopGap(){ if(gapTimer){ clearTimeout(gapTimer); gapTimer = null; } }
+    function render(){
+      pos.textContent = '第 ' + (idx+1) + ' / ' + list.length + ' 段';
+      now.textContent = list[idx].label || ('第 ' + (idx+1) + ' 段');
+      prevB.disabled = idx <= 0;
+      nextB.disabled = idx >= list.length - 1;
+      box.setAttribute('data-idx', idx);
+    }
+    function load(i, play){
+      stopGap();
+      idx = Math.max(0, Math.min(list.length - 1, i));
+      au.src = list[idx].src;
+      render();
+      if(play){ try{ var pr = au.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){} }
+    }
+    function playNext(){
+      if(idx >= list.length - 1){ render(); return; }
+      load(idx + 1, true);
+    }
+    au.addEventListener('ended', function(){
+      if(idx >= list.length - 1) return;
+      if(gapCb && gapCb.checked){ stopGap(); gapTimer = setTimeout(playNext, 2000); }
+      else playNext();
+    });
+    au.addEventListener('pause', stopGap);
+    au.addEventListener('play', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
+        if(!a.paused){ try{ a.pause(); }catch(e){} }
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
+      a.addEventListener('play', function(){ if(!au.paused){ try{ au.pause(); }catch(e){} } });
+    });
+    prevB.onclick = function(){ load(idx - 1, true); };
+    nextB.onclick = function(){ load(idx + 1, true); };
+    load(0, false);
+  })();
 
   showTab(1);
   updateClock();

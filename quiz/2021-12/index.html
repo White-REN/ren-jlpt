@@ -195,6 +195,24 @@ audio{height:38px}
 #actionModal button.red{background:#e60012;border-color:#e60012;color:#fff}
 #actionModal button:hover{opacity:.9}
 
+/* ===== 完整听力（聴解最上方） ===== */
+#fullListen{background:var(--pg-card);color:var(--pg-text);border:1px solid var(--pg-card-line);border-radius:18px;
+  padding:16px 20px 14px;margin:18px 0 8px;box-shadow:var(--pg-shadow)}
+#fullListen .fl-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#fullListen .fl-title{font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:8px}
+#fullListen .fl-title::before{content:"";width:8px;height:18px;border-radius:4px;background:#e60012;display:inline-block}
+#fullListen .fl-sub{font-size:12px;color:var(--pg-dim)}
+#fullListen .fl-pos{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--pg-muted);font-variant-numeric:tabular-nums}
+#fullListen #flAudio{width:100%;height:42px;display:block}
+#fullListen .fl-now{margin-top:8px;font-size:14px;font-weight:700;color:var(--pg-text)}
+#fullListen .fl-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#fullListen .fl-ctrl button{background:var(--pg-opt-bg);color:var(--pg-text);border:1px solid var(--pg-line);border-radius:999px;
+  padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+#fullListen .fl-ctrl button:hover{border-color:#e60012;color:#e60012}
+#fullListen .fl-ctrl button:disabled{opacity:.4;cursor:default}
+#fullListen .fl-gap{font-size:12.5px;color:var(--pg-muted);display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+#fullListen .fl-hint{font-size:11.5px;color:var(--pg-dim);line-height:1.6}
+
 /* ===== 单页 / 双页显示 =====
    双页 = 相邻两题左右并排（不是上下分栏）；読解 = 左文章、右问题与选项 */
 body.layout-double #main{max-width:1340px}
@@ -383,7 +401,23 @@ body.card-open #card{display:block}
 </section></div>
   </section>
   <section class="tabpage" id="page2">
-    <div id="sec-listening" data-key="listening"><section class="xgrp" aria-labelledby="m1"><h2 id="m1" class="xgh">問題1<span class="xgk">課題理解</span></h2>
+    <div id="sec-listening" data-key="listening">
+      <div id="fullListen" aria-label="完整听力">
+        <div class="fl-head">
+          <span class="fl-title">完整听力</span>
+          <span class="fl-sub">按考试顺序连续播放全部听力音频</span>
+          <span class="fl-pos" id="flPos"></span>
+        </div>
+        <audio id="flAudio" controls preload="none"></audio>
+        <div class="fl-now" id="flNow"></div>
+        <div class="fl-ctrl">
+          <button type="button" id="flPrev">← 上一段</button>
+          <button type="button" id="flNext">下一段 →</button>
+          <label class="fl-gap"><input type="checkbox" id="flGap" checked> 段间停顿 2 秒</label>
+          <span class="fl-hint">点播放从第 1 段开始连续播到最后一题；也可用上一段 / 下一段切换。</span>
+        </div>
+      </div>
+      <section class="xgrp" aria-labelledby="m1"><h2 id="m1" class="xgh">問題1<span class="xgk">課題理解</span></h2>
 <article class="xq" id="l1-1" data-sec="listening"><h3 class="xq-h"><a class="xq-no" href="#l1-1">第1題</a><span class="xq-kind">課題理解</span></h3><div class="xs xl"><div class="anki-card nofuri"><div class="center"><span class="audio-label">▶ 全文音訊</span><audio controls src="../../papers/N2/2021-12/audio/ff3b7d280392546c.mp3" style="width:100%;max-width:340px;height:38px" preload="none"></audio></div>
  <p class="q-text"><span></span></p>
  <div class="optbox"><ul class="options"><li data-no="1" data-correct="0"><span class="num">1</span><span class="otx">土曜クラスに空きがあるか調べる</span><span class="mark"></span></li>
@@ -889,7 +923,8 @@ body.card-open #card{display:block}
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/c832bea2a808aa58.mp3">▶</button><span style="display:none"></span><span class="who m">男</span><div class="txt"><span class="jp masked">そうだね、じゃあ、<ruby>次<rt>つぎ</rt></ruby>はそれに<ruby>行こう<rt>いこう</rt></ruby>。</span><span class="cn2 masked">是啊，我們接下來就去看那個。</span></div></div>
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/aafaec2e5de8a0d8.mp3">▶</button><span style="display:none"></span><span class="who q">問1</span><div class="txt"><span class="jp masked"><ruby>二人<rt>ふたり</rt></ruby>はまずどこへ<ruby>行き<rt>いき</rt></ruby>ますか。</span><span class="cn2 masked">問題1  兩人先去哪裡？</span></div></div>
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/8836737d1760ed56.mp3">▶</button><span style="display:none"></span><span class="who q">問2</span><div class="txt"><span class="jp masked"><ruby>二人<rt>ふたり</rt></ruby>は<ruby>次<rt>つぎ</rt></ruby>にどこへ<ruby>行き<rt>いき</rt></ruby>ますか。</span><span class="cn2 masked">問題2 兩人接下來要去哪裡？</span></div></div><hr class="divider"><div class="qblock"><p class="qb-h">質問1</p><details open><summary>🎯 解析</summary><div class="body"><p>各會場：第1＝応急手當、第2＝ヘリコプター、第3＝消防車、第4＝服着たまま泳ぐ。<br>男方<b>「<u>ヘリコプターなんてなかなか乗れないから、乗ってみたい</u>」</b>＝想去第2會場。女方雖怕高「下で見てるね」，但立刻改口<b>「せっかくだから、<u>乗りたいのに乗ったら？先着順だから、急いで行こう</u>」</b>，男方「分かった」。→ 兩人<b>先</b>去<span class="right">第2會場（直升機）</span>。答案2。</p></div></details></div><div class="qblock"><p class="qb-h">質問2</p><details open><summary>🎯 解析</summary><div class="body"><p>接著找下一個。男方本想去第3會場（消防車），但只是隨口「え、じゃ消防車にしようか」，被女方帶回直升機話題。之後女方主導下一站：<b>「服を着たまま泳ぐ（＝第4会場）っていうのに興味あるけど、<u>あと3時間もあるから</u>」</b>＝那個下午1點才開始、時間還早，遂提議<b>「<u>応急手当はどう？役立ちそうだし</u>」</b>，男方<b>「そうだね、じゃあ、次はそれに行こう」</b>。応急手當＝第1會場。→ <span class="right">第1會場（急救處置）</span>。答案1。</p></div></details></div><details><summary>📝 語法（本題）</summary><div class="body"><div class="gram"><b>〜なんてなかなか〜ない</b>：像…這種（機會）很難得。★男方想坐直升機的理由。</div><div class="gram"><b>せっかくだから</b>：難得、機會難得。★女方鼓勵去坐直升機。</div><div class="gram"><b>あと〜もあるから</b>：還剩…（時間充裕）。★把遊泳往後排，先去急救。</div></div></details><details><summary>📖 重點單詞 / 敬語</summary><div class="body"><div class="vocab-row"><span class="w"><span class="v-tag v-guan">慣用搭配</span>せっかくだから</span><span>難得（機會）嘛</span></div><div class="vocab-row"><span class="w"><span class="v-tag v-suo">口語縮約</span>乗（の）りたいのに乗（の）ったら</span><span>＝乗りたいものに乗ったらどう：想坐的就去坐唄（の＝もの）</span></div><div class="vocab-row"><span class="w">防災（ぼうさい）フェアー</span><span>防災集市。</span></div><div class="vocab-row"><span class="w">応急手当（おうきゅうてあて）</span><span>急救處置。</span></div><div class="vocab-row"><span class="w">離陸（りりく）訓練（くんれん）</span><span>起飛訓練。</span></div><div class="vocab-row"><span class="w">先着順（せんちゃくじゅん）</span><span>按先到順序。</span></div><div class="vocab-row"><span class="w">展示（てんじ）</span><span>展示。</span></div><div class="vocab-row"><span class="w">災害時（さいがいじ）</span><span>災害發生時</span></div><div class="vocab-row"><span class="w">〜際（さい）</span><span>…時候</span></div><div class="vocab-row"><span class="w">〜に限（かぎ）ります</span><span>僅限…</span></div><div class="vocab-row"><span class="w">〜まま</span><span>保持…狀態。「服を着たまま」</span></div><div class="vocab-row"><span class="w">苦手（にがて）</span><span>（高處）怕、不擅長</span></div><div class="vocab-row"><span class="w">役立（やくだ）つ</span><span>有用</span></div></div></details></div></div></details></div></article>
-</section></div>
+</section>
+    </div>
   </section>
 </div>
 
@@ -1658,6 +1693,72 @@ body.card-open #card{display:block}
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   };
   applyTheme(document.documentElement.dataset.theme || 'light');
+
+  // ---------- 完整听力：按考试顺序连续播放全部听力音频 ----------
+  (function initFullListen(){
+    var box = document.getElementById('fullListen');
+    if(!box) return;
+    var list = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq'), function(art){
+      var a = art.querySelector('audio');
+      if(!a) return;
+      var src = a.getAttribute('src');
+      if(!src) return;
+      var no = art.querySelector('.xq-no'), kind = art.querySelector('.xq-kind');
+      var grp = art.closest ? art.closest('.xgrp') : null;
+      var gh = grp ? grp.querySelector('.xgh') : null;
+      var head = '';
+      if(gh){
+        var c = gh.cloneNode(true), k = c.querySelector('.xgk');
+        if(k) k.remove();
+        head = cleanText(c.textContent);
+      }
+      var parts = [head, kind ? cleanText(kind.textContent) : '', no ? cleanText(no.textContent) : ''].filter(Boolean);
+      list.push({src:src, label:parts.join(' · ')});
+    });
+    if(!list.length){ box.style.display = 'none'; return; }
+    var au = document.getElementById('flAudio');
+    var pos = document.getElementById('flPos'), now = document.getElementById('flNow');
+    var gapCb = document.getElementById('flGap');
+    var prevB = document.getElementById('flPrev'), nextB = document.getElementById('flNext');
+    var idx = 0, gapTimer = null;
+    function stopGap(){ if(gapTimer){ clearTimeout(gapTimer); gapTimer = null; } }
+    function render(){
+      pos.textContent = '第 ' + (idx+1) + ' / ' + list.length + ' 段';
+      now.textContent = list[idx].label || ('第 ' + (idx+1) + ' 段');
+      prevB.disabled = idx <= 0;
+      nextB.disabled = idx >= list.length - 1;
+      box.setAttribute('data-idx', idx);
+    }
+    function load(i, play){
+      stopGap();
+      idx = Math.max(0, Math.min(list.length - 1, i));
+      au.src = list[idx].src;
+      render();
+      if(play){ try{ var pr = au.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){} }
+    }
+    function playNext(){
+      if(idx >= list.length - 1){ render(); return; }
+      load(idx + 1, true);
+    }
+    au.addEventListener('ended', function(){
+      if(idx >= list.length - 1) return;
+      if(gapCb && gapCb.checked){ stopGap(); gapTimer = setTimeout(playNext, 2000); }
+      else playNext();
+    });
+    au.addEventListener('pause', stopGap);
+    au.addEventListener('play', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
+        if(!a.paused){ try{ a.pause(); }catch(e){} }
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
+      a.addEventListener('play', function(){ if(!au.paused){ try{ au.pause(); }catch(e){} } });
+    });
+    prevB.onclick = function(){ load(idx - 1, true); };
+    nextB.onclick = function(){ load(idx + 1, true); };
+    load(0, false);
+  })();
 
   showTab(1);
   updateClock();

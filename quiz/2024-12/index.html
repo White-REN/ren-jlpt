@@ -195,6 +195,24 @@ audio{height:38px}
 #actionModal button.red{background:#e60012;border-color:#e60012;color:#fff}
 #actionModal button:hover{opacity:.9}
 
+/* ===== 完整听力（聴解最上方） ===== */
+#fullListen{background:var(--pg-card);color:var(--pg-text);border:1px solid var(--pg-card-line);border-radius:18px;
+  padding:16px 20px 14px;margin:18px 0 8px;box-shadow:var(--pg-shadow)}
+#fullListen .fl-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#fullListen .fl-title{font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:8px}
+#fullListen .fl-title::before{content:"";width:8px;height:18px;border-radius:4px;background:#e60012;display:inline-block}
+#fullListen .fl-sub{font-size:12px;color:var(--pg-dim)}
+#fullListen .fl-pos{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--pg-muted);font-variant-numeric:tabular-nums}
+#fullListen #flAudio{width:100%;height:42px;display:block}
+#fullListen .fl-now{margin-top:8px;font-size:14px;font-weight:700;color:var(--pg-text)}
+#fullListen .fl-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#fullListen .fl-ctrl button{background:var(--pg-opt-bg);color:var(--pg-text);border:1px solid var(--pg-line);border-radius:999px;
+  padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+#fullListen .fl-ctrl button:hover{border-color:#e60012;color:#e60012}
+#fullListen .fl-ctrl button:disabled{opacity:.4;cursor:default}
+#fullListen .fl-gap{font-size:12.5px;color:var(--pg-muted);display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+#fullListen .fl-hint{font-size:11.5px;color:var(--pg-dim);line-height:1.6}
+
 /* ===== 单页 / 双页显示 =====
    双页 = 相邻两题左右并排（不是上下分栏）；読解 = 左文章、右问题与选项 */
 body.layout-double #main{max-width:1340px}
@@ -384,7 +402,23 @@ body.card-open #card{display:block}
 </section></div>
   </section>
   <section class="tabpage" id="page2">
-    <div id="sec-listening" data-key="listening"><section class="xgrp" aria-labelledby="m1"><h2 id="m1" class="xgh">問題1<span class="xgk">課題理解</span></h2>
+    <div id="sec-listening" data-key="listening">
+      <div id="fullListen" aria-label="完整听力">
+        <div class="fl-head">
+          <span class="fl-title">完整听力</span>
+          <span class="fl-sub">按考试顺序连续播放全部听力音频</span>
+          <span class="fl-pos" id="flPos"></span>
+        </div>
+        <audio id="flAudio" controls preload="none"></audio>
+        <div class="fl-now" id="flNow"></div>
+        <div class="fl-ctrl">
+          <button type="button" id="flPrev">← 上一段</button>
+          <button type="button" id="flNext">下一段 →</button>
+          <label class="fl-gap"><input type="checkbox" id="flGap" checked> 段间停顿 2 秒</label>
+          <span class="fl-hint">点播放从第 1 段开始连续播到最后一题；也可用上一段 / 下一段切换。</span>
+        </div>
+      </div>
+      <section class="xgrp" aria-labelledby="m1"><h2 id="m1" class="xgh">問題1<span class="xgk">課題理解</span></h2>
 <article class="xq" id="l1-1" data-sec="listening"><h3 class="xq-h"><a class="xq-no" href="#l1-1">第1題</a><span class="xq-kind">課題理解</span></h3><div class="xs xl"><div class="anki-card nofuri"><div class="center"><span class="audio-label">▶ 全文音訊</span><audio controls src="../../papers/N2/2024-12/audio/060d385a1a9b82a1.mp3" style="width:100%;max-width:340px;height:38px" preload="none"></audio></div>
  <p class="q-text"><span></span></p>
  <div class="optbox"><ul class="options"><li data-no="1" data-correct="0"><span class="num">1</span><span class="otx">発表会当日の係を決める</span><span class="mark"></span></li>
@@ -847,7 +881,8 @@ body.card-open #card{display:block}
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/6eb3fd223938b0e5.mp3">▶</button><span style="display:none"></span><span class="who f">女</span><div class="txt"><span class="jp masked">そっち<ruby>先<rt>さき</rt></ruby>に<ruby>行っ<rt>いっ</rt></ruby>てこよ。</span><span class="cn2 masked">先去那邊吧。</span></div></div>
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/683c01385d08ce8e.mp3">▶</button><span style="display:none"></span><span class="who q">問1</span><div class="txt"><span class="jp masked"><ruby>男<rt>おとこ</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>はまずどの<ruby>会場<rt>かいじょう</rt></ruby>に<ruby>行く<rt>いく</rt></ruby>と<ruby>言っ<rt>いっ</rt></ruby>てますか。</span><span class="cn2 masked">男子說先去哪個會場？</span></div></div>
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/b202b31196b89de4.mp3">▶</button><span style="display:none"></span><span class="who q">問2</span><div class="txt"><span class="jp masked"><ruby>女<rt>おんな</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>はまずどの<ruby>会場<rt>かいじょう</rt></ruby>に<ruby>行く<rt>いく</rt></ruby>と<ruby>言っ<rt>いっ</rt></ruby>てますか。</span><span class="cn2 masked">女子說先去哪個會場？</span></div></div><hr class="divider"><div class="qblock"><p class="qb-h">質問1</p><details open><summary>🎯 解析</summary><div class="body"><p>四會場：<b>第一＝體力測定、第二＝體操、第三＝食生活（獻立）、第四＝健康相談（醫師）</b>。男方一開始想去<b>「会社でもできる運動」＝第二會場</b>，但隨即改口：<b>「<u>まずは今どれくらい体力があるか測ってもらおう</u>。頑張らなきゃって気になれるし」</b>——對應<b>第一會場（體力測定）</b>。問的是「まず」＝先去哪，故非第二。→ <span class="right">第一會場</span>。答案1。</p></div></details></div><div class="qblock"><p class="qb-h">質問2</p><details open><summary>🎯 解析</summary><div class="body"><p>女方本想去<b>「毎日の献立」＝第三會場</b>（「一度食事を見直したい」）。但男方提醒：<b>「最近ぐっすり眠れないって言ってなかった?<u>お医者さんに相談してみたら?</u>」</b>，女方接受：<b>「あ、そうだね。<u>そっち先に行ってこよ</u>」</b>——医師のいる<b>第四会場（健康相談）</b>。問「まず」＝先去，故非第三。→ <span class="right">第四會場</span>。答案4。</p></div></details></div><details><summary>📝 語法（本題）</summary><div class="body"><div class="gram"><b>まず〜てもらおう</b>：先請（人家幫我）…吧。★「まず」＝決定最先做的事。</div><div class="gram"><b>〜たら?</b>：（建議）…怎麼樣。「相談してみたら?」＝男方的提議。</div><div class="gram"><b>〜先（さき）に行（い）ってくる</b>：先去一趟（再回來）。「そっち先に行ってこよ」＝改變順序。</div></div></details><details><summary>📖 重點單詞 / 敬語</summary><div class="body"><div class="vocab-row"><span class="w"><span class="v-tag v-shu">熟詞生義</span>気（き）になる</span><span>文中：<b>產生（想…的）心情。「頑張らなきゃって気になれる」</b><span class="v-base">平時：在意、擔心</span></span></div><div class="vocab-row"><span class="w"><span class="v-tag v-guan">慣用搭配</span>お越（こ）しいただく</span><span>（敬語）光臨</span></div><div class="vocab-row"><span class="w"><span class="v-tag v-suo">口語縮約</span>〜もんね</span><span>＝〜ものね：畢竟…嘛</span></div><div class="vocab-row"><span class="w"><span class="v-tag v-suo">口語縮約</span>行（い）ってこよ</span><span>＝行ってこよう：去一趟吧</span></div><div class="vocab-row"><span class="w">体力測定（たいりょくそくてい）</span><span>體能測定。</span></div><div class="vocab-row"><span class="w">献立（こんだて）</span><span>菜單、食譜。</span></div><div class="vocab-row"><span class="w">偏（かたよ）る</span><span>偏、失衡。「栄養が偏りがち」。</span></div><div class="vocab-row"><span class="w">ぐっすり眠（ねむ）る</span><span>熟睡。</span></div><div class="vocab-row"><span class="w">実施（じっし）</span><span>實施、舉行</span></div><div class="vocab-row"><span class="w">健康（けんこう）づくり</span><span>增進健康</span></div><div class="vocab-row"><span class="w">難（むずか）しめ</span><span>稍難的</span></div><div class="vocab-row"><span class="w">おる</span><span>（謙譲）在。「医師がおります」</span></div><div class="vocab-row"><span class="w">見直（みなお）す</span><span>重新審視（飲食）</span></div></div></details></div></div></details></div></article>
-</section></div>
+</section>
+    </div>
   </section>
 </div>
 
@@ -1616,6 +1651,72 @@ body.card-open #card{display:block}
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   };
   applyTheme(document.documentElement.dataset.theme || 'light');
+
+  // ---------- 完整听力：按考试顺序连续播放全部听力音频 ----------
+  (function initFullListen(){
+    var box = document.getElementById('fullListen');
+    if(!box) return;
+    var list = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq'), function(art){
+      var a = art.querySelector('audio');
+      if(!a) return;
+      var src = a.getAttribute('src');
+      if(!src) return;
+      var no = art.querySelector('.xq-no'), kind = art.querySelector('.xq-kind');
+      var grp = art.closest ? art.closest('.xgrp') : null;
+      var gh = grp ? grp.querySelector('.xgh') : null;
+      var head = '';
+      if(gh){
+        var c = gh.cloneNode(true), k = c.querySelector('.xgk');
+        if(k) k.remove();
+        head = cleanText(c.textContent);
+      }
+      var parts = [head, kind ? cleanText(kind.textContent) : '', no ? cleanText(no.textContent) : ''].filter(Boolean);
+      list.push({src:src, label:parts.join(' · ')});
+    });
+    if(!list.length){ box.style.display = 'none'; return; }
+    var au = document.getElementById('flAudio');
+    var pos = document.getElementById('flPos'), now = document.getElementById('flNow');
+    var gapCb = document.getElementById('flGap');
+    var prevB = document.getElementById('flPrev'), nextB = document.getElementById('flNext');
+    var idx = 0, gapTimer = null;
+    function stopGap(){ if(gapTimer){ clearTimeout(gapTimer); gapTimer = null; } }
+    function render(){
+      pos.textContent = '第 ' + (idx+1) + ' / ' + list.length + ' 段';
+      now.textContent = list[idx].label || ('第 ' + (idx+1) + ' 段');
+      prevB.disabled = idx <= 0;
+      nextB.disabled = idx >= list.length - 1;
+      box.setAttribute('data-idx', idx);
+    }
+    function load(i, play){
+      stopGap();
+      idx = Math.max(0, Math.min(list.length - 1, i));
+      au.src = list[idx].src;
+      render();
+      if(play){ try{ var pr = au.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){} }
+    }
+    function playNext(){
+      if(idx >= list.length - 1){ render(); return; }
+      load(idx + 1, true);
+    }
+    au.addEventListener('ended', function(){
+      if(idx >= list.length - 1) return;
+      if(gapCb && gapCb.checked){ stopGap(); gapTimer = setTimeout(playNext, 2000); }
+      else playNext();
+    });
+    au.addEventListener('pause', stopGap);
+    au.addEventListener('play', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
+        if(!a.paused){ try{ a.pause(); }catch(e){} }
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
+      a.addEventListener('play', function(){ if(!au.paused){ try{ au.pause(); }catch(e){} } });
+    });
+    prevB.onclick = function(){ load(idx - 1, true); };
+    nextB.onclick = function(){ load(idx + 1, true); };
+    load(0, false);
+  })();
 
   showTab(1);
   updateClock();

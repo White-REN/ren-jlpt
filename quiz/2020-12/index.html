@@ -195,6 +195,24 @@ audio{height:38px}
 #actionModal button.red{background:#e60012;border-color:#e60012;color:#fff}
 #actionModal button:hover{opacity:.9}
 
+/* ===== 完整听力（聴解最上方） ===== */
+#fullListen{background:var(--pg-card);color:var(--pg-text);border:1px solid var(--pg-card-line);border-radius:18px;
+  padding:16px 20px 14px;margin:18px 0 8px;box-shadow:var(--pg-shadow)}
+#fullListen .fl-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#fullListen .fl-title{font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:8px}
+#fullListen .fl-title::before{content:"";width:8px;height:18px;border-radius:4px;background:#e60012;display:inline-block}
+#fullListen .fl-sub{font-size:12px;color:var(--pg-dim)}
+#fullListen .fl-pos{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--pg-muted);font-variant-numeric:tabular-nums}
+#fullListen #flAudio{width:100%;height:42px;display:block}
+#fullListen .fl-now{margin-top:8px;font-size:14px;font-weight:700;color:var(--pg-text)}
+#fullListen .fl-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#fullListen .fl-ctrl button{background:var(--pg-opt-bg);color:var(--pg-text);border:1px solid var(--pg-line);border-radius:999px;
+  padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+#fullListen .fl-ctrl button:hover{border-color:#e60012;color:#e60012}
+#fullListen .fl-ctrl button:disabled{opacity:.4;cursor:default}
+#fullListen .fl-gap{font-size:12.5px;color:var(--pg-muted);display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+#fullListen .fl-hint{font-size:11.5px;color:var(--pg-dim);line-height:1.6}
+
 /* ===== 单页 / 双页显示 =====
    双页 = 相邻两题左右并排（不是上下分栏）；読解 = 左文章、右问题与选项 */
 body.layout-double #main{max-width:1340px}
@@ -384,7 +402,23 @@ body.card-open #card{display:block}
 </section></div>
   </section>
   <section class="tabpage" id="page2">
-    <div id="sec-listening" data-key="listening"><section class="xgrp" aria-labelledby="m1"><h2 id="m1" class="xgh">問題1<span class="xgk">課題理解</span></h2>
+    <div id="sec-listening" data-key="listening">
+      <div id="fullListen" aria-label="完整听力">
+        <div class="fl-head">
+          <span class="fl-title">完整听力</span>
+          <span class="fl-sub">按考试顺序连续播放全部听力音频</span>
+          <span class="fl-pos" id="flPos"></span>
+        </div>
+        <audio id="flAudio" controls preload="none"></audio>
+        <div class="fl-now" id="flNow"></div>
+        <div class="fl-ctrl">
+          <button type="button" id="flPrev">← 上一段</button>
+          <button type="button" id="flNext">下一段 →</button>
+          <label class="fl-gap"><input type="checkbox" id="flGap" checked> 段间停顿 2 秒</label>
+          <span class="fl-hint">点播放从第 1 段开始连续播到最后一题；也可用上一段 / 下一段切换。</span>
+        </div>
+      </div>
+      <section class="xgrp" aria-labelledby="m1"><h2 id="m1" class="xgh">問題1<span class="xgk">課題理解</span></h2>
 <article class="xq" id="l1-1" data-sec="listening"><h3 class="xq-h"><a class="xq-no" href="#l1-1">第1題</a><span class="xq-kind">課題理解</span></h3><div class="xs xl"><div class="anki-card nofuri"><div class="center"><span class="audio-label">▶ 全文音訊</span><audio controls src="../../papers/N2/2020-12/audio/9754b1d562a2a83c.mp3" style="width:100%;max-width:340px;height:38px" preload="none"></audio></div>
  <p class="q-text"><span></span></p>
  <div class="optbox"><ul class="options"><li data-no="1" data-correct="0"><span class="num">1</span><span class="otx">ホームで忘れ物をさがす</span><span class="mark"></span></li>
@@ -876,7 +910,8 @@ body.card-open #card{display:block}
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/8beae1471181d7bf.mp3">▶</button><span style="display:none"></span><span class="who m">男</span><div class="txt"><span class="jp masked"><ruby>先<rt>さき</rt></ruby>に<ruby>仕事<rt>しごと</rt></ruby>が<ruby>終わっ<rt>おわっ</rt></ruby>てるほうが<ruby>始まっ<rt>はじまっ</rt></ruby>てから<ruby>自由<rt>じゆう</rt></ruby>に<ruby>選手<rt>せんしゅ</rt></ruby>を<ruby>応援<rt>おうえん</rt></ruby>できそうだし。</span><span class="cn2 masked">先把活兒幹完,比賽開始後就能自由地給選手加油了。</span></div></div>
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/088fc81f625cadc6.mp3">▶</button><span style="display:none"></span><span class="who q">問1</span><div class="txt"><span class="jp masked"><ruby>女<rt>おんな</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>は<ruby>何<rt>なん</rt></ruby><ruby>番<rt>ばん</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>に<ruby>希望<rt>きぼう</rt></ruby>を<ruby>出し<rt>だし</rt></ruby>ますか。</span><span class="cn2 masked">問題1:女士希望做幾號工作呢?</span></div></div>
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/28e0270d99eb7d85.mp3">▶</button><span style="display:none"></span><span class="who q">問2</span><div class="txt"><span class="jp masked"><ruby>男<rt>おとこ</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>は<ruby>何<rt>なん</rt></ruby><ruby>番<rt>ばん</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>に<ruby>希望<rt>きぼう</rt></ruby>を<ruby>出し<rt>だし</rt></ruby>ますか。</span><span class="cn2 masked">問題2:男士希望做幾號工作呢?</span></div></div><hr class="divider"><div class="qblock"><p class="qb-h">質問1</p><details open><summary>🎯 解析</summary><div class="body"><p>四種工作：①道路兩旁維持觀眾秩序 ②給終點選手遞毛巾 ③當天口譯 ④賽前搬運選手飲用水。女方（高橋）先說<b>「私にできそうなのはタオル配りかな？」</b>，但男方點她<b>「海外で仕事をしたいって言ってたよね？<u>通訳なんていい経験</u>」</b>，她<b>「興味はあるんだけど、自信がない」→「そうだね。うん、<u>思い切ってチャレンジしてみる</u>」</b>＝選口譯＝三番。→ <span class="right">三番（口譯）</span>。答案3。</p></div></details></div><div class="qblock"><p class="qb-h">質問2</p><details open><summary>🎯 解析</summary><div class="body"><p>男方（森田）去年做的是<b>「観客が入らないようにコースの脇に立ってる係」</b>＝一番，且<b>「今回は他のをやってみたい」</b>（排除一番）。口譯＝<b>「僕は語学の才能ないから…」</b>（排除三番）。最後<b>「今回は<u>事前準備の仕事</u>にするよ。<u>先に仕事が終わってるほうが</u>始まってから自由に選手を応援できそう」</b>＝賽前準備＝把飲用水搬進會場＝四番。→ <span class="right">四番（賽前搬運飲用水）</span>。答案4。</p></div></details></div><details><summary>📝 語法（本題）</summary><div class="body"><div class="gram"><b>〜ように</b>：為了（不）…。「観客が入らないように」。</div><div class="gram"><b>思（おも）い切（き）って</b>：下決心、豁出去。★女方定下「口譯」。</div><div class="gram"><b>〜ないと</b>：不…（不行）。「使ってみないと」。</div></div></details><details><summary>📖 重點單詞 / 敬語</summary><div class="body"><div class="vocab-row"><span class="w"><span class="v-tag v-guan">慣用搭配</span>丸（まる）をつける</span><span>畫圈</span></div><div class="vocab-row"><span class="w"><span class="v-tag v-guan">慣用搭配</span>希望（きぼう）を出（だ）す</span><span>提交志願</span></div><div class="vocab-row"><span class="w"><span class="v-tag v-suo">口語縮約</span>迷（まよ）っちゃう</span><span>＝迷ってしまう：拿不定主意</span></div><div class="vocab-row"><span class="w"><span class="v-tag v-suo">口語縮約</span>〜ないと</span><span>＝〜ないともったいない／〜ないといけない，後半省略。「使って見ないと」</span></div><div class="vocab-row"><span class="w">通訳（つうやく）</span><span>口譯。</span></div><div class="vocab-row"><span class="w">脇（わき）</span><span>旁邊。</span></div><div class="vocab-row"><span class="w">手渡（てわた）す</span><span>親手遞交。</span></div><div class="vocab-row"><span class="w">事前準備（じぜんじゅんび）</span><span>事前準備。</span></div><div class="vocab-row"><span class="w">対応（たいおう）</span><span>（現場）應對、處理</span></div><div class="vocab-row"><span class="w">運（はこ）び入（い）れる</span><span>搬進去</span></div><div class="vocab-row"><span class="w">〜配（くば）り</span><span>分發…（的活）。「タオル配り」</span></div><div class="vocab-row"><span class="w">係（かかり）</span><span>負責…的人、…員</span></div><div class="vocab-row"><span class="w">間近（まぢか）</span><span>近在眼前、近距離</span></div><div class="vocab-row"><span class="w">思（おも）い切（き）って</span><span>下定決心、豁出去</span></div><div class="vocab-row"><span class="w">才能（さいのう）</span><span>才能、天賦</span></div></div></details></div></div></details></div></article>
-</section></div>
+</section>
+    </div>
   </section>
 </div>
 
@@ -1645,6 +1680,72 @@ body.card-open #card{display:block}
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   };
   applyTheme(document.documentElement.dataset.theme || 'light');
+
+  // ---------- 完整听力：按考试顺序连续播放全部听力音频 ----------
+  (function initFullListen(){
+    var box = document.getElementById('fullListen');
+    if(!box) return;
+    var list = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq'), function(art){
+      var a = art.querySelector('audio');
+      if(!a) return;
+      var src = a.getAttribute('src');
+      if(!src) return;
+      var no = art.querySelector('.xq-no'), kind = art.querySelector('.xq-kind');
+      var grp = art.closest ? art.closest('.xgrp') : null;
+      var gh = grp ? grp.querySelector('.xgh') : null;
+      var head = '';
+      if(gh){
+        var c = gh.cloneNode(true), k = c.querySelector('.xgk');
+        if(k) k.remove();
+        head = cleanText(c.textContent);
+      }
+      var parts = [head, kind ? cleanText(kind.textContent) : '', no ? cleanText(no.textContent) : ''].filter(Boolean);
+      list.push({src:src, label:parts.join(' · ')});
+    });
+    if(!list.length){ box.style.display = 'none'; return; }
+    var au = document.getElementById('flAudio');
+    var pos = document.getElementById('flPos'), now = document.getElementById('flNow');
+    var gapCb = document.getElementById('flGap');
+    var prevB = document.getElementById('flPrev'), nextB = document.getElementById('flNext');
+    var idx = 0, gapTimer = null;
+    function stopGap(){ if(gapTimer){ clearTimeout(gapTimer); gapTimer = null; } }
+    function render(){
+      pos.textContent = '第 ' + (idx+1) + ' / ' + list.length + ' 段';
+      now.textContent = list[idx].label || ('第 ' + (idx+1) + ' 段');
+      prevB.disabled = idx <= 0;
+      nextB.disabled = idx >= list.length - 1;
+      box.setAttribute('data-idx', idx);
+    }
+    function load(i, play){
+      stopGap();
+      idx = Math.max(0, Math.min(list.length - 1, i));
+      au.src = list[idx].src;
+      render();
+      if(play){ try{ var pr = au.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){} }
+    }
+    function playNext(){
+      if(idx >= list.length - 1){ render(); return; }
+      load(idx + 1, true);
+    }
+    au.addEventListener('ended', function(){
+      if(idx >= list.length - 1) return;
+      if(gapCb && gapCb.checked){ stopGap(); gapTimer = setTimeout(playNext, 2000); }
+      else playNext();
+    });
+    au.addEventListener('pause', stopGap);
+    au.addEventListener('play', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
+        if(!a.paused){ try{ a.pause(); }catch(e){} }
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
+      a.addEventListener('play', function(){ if(!au.paused){ try{ au.pause(); }catch(e){} } });
+    });
+    prevB.onclick = function(){ load(idx - 1, true); };
+    nextB.onclick = function(){ load(idx + 1, true); };
+    load(0, false);
+  })();
 
   showTab(1);
   updateClock();

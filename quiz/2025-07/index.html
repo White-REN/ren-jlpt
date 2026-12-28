@@ -195,6 +195,24 @@ audio{height:38px}
 #actionModal button.red{background:#e60012;border-color:#e60012;color:#fff}
 #actionModal button:hover{opacity:.9}
 
+/* ===== 完整听力（聴解最上方） ===== */
+#fullListen{background:var(--pg-card);color:var(--pg-text);border:1px solid var(--pg-card-line);border-radius:18px;
+  padding:16px 20px 14px;margin:18px 0 8px;box-shadow:var(--pg-shadow)}
+#fullListen .fl-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#fullListen .fl-title{font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:8px}
+#fullListen .fl-title::before{content:"";width:8px;height:18px;border-radius:4px;background:#e60012;display:inline-block}
+#fullListen .fl-sub{font-size:12px;color:var(--pg-dim)}
+#fullListen .fl-pos{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--pg-muted);font-variant-numeric:tabular-nums}
+#fullListen #flAudio{width:100%;height:42px;display:block}
+#fullListen .fl-now{margin-top:8px;font-size:14px;font-weight:700;color:var(--pg-text)}
+#fullListen .fl-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#fullListen .fl-ctrl button{background:var(--pg-opt-bg);color:var(--pg-text);border:1px solid var(--pg-line);border-radius:999px;
+  padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+#fullListen .fl-ctrl button:hover{border-color:#e60012;color:#e60012}
+#fullListen .fl-ctrl button:disabled{opacity:.4;cursor:default}
+#fullListen .fl-gap{font-size:12.5px;color:var(--pg-muted);display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+#fullListen .fl-hint{font-size:11.5px;color:var(--pg-dim);line-height:1.6}
+
 /* ===== 单页 / 双页显示 =====
    双页 = 相邻两题左右并排（不是上下分栏）；読解 = 左文章、右问题与选项 */
 body.layout-double #main{max-width:1340px}
@@ -385,7 +403,23 @@ body.card-open #card{display:block}
 </section></div>
   </section>
   <section class="tabpage" id="page2">
-    <div id="sec-listening" data-key="listening"><section class="xgrp" aria-labelledby="m1"><h2 id="m1" class="xgh">問題1<span class="xgk">課題理解</span></h2>
+    <div id="sec-listening" data-key="listening">
+      <div id="fullListen" aria-label="完整听力">
+        <div class="fl-head">
+          <span class="fl-title">完整听力</span>
+          <span class="fl-sub">按考试顺序连续播放全部听力音频</span>
+          <span class="fl-pos" id="flPos"></span>
+        </div>
+        <audio id="flAudio" controls preload="none"></audio>
+        <div class="fl-now" id="flNow"></div>
+        <div class="fl-ctrl">
+          <button type="button" id="flPrev">← 上一段</button>
+          <button type="button" id="flNext">下一段 →</button>
+          <label class="fl-gap"><input type="checkbox" id="flGap" checked> 段间停顿 2 秒</label>
+          <span class="fl-hint">点播放从第 1 段开始连续播到最后一题；也可用上一段 / 下一段切换。</span>
+        </div>
+      </div>
+      <section class="xgrp" aria-labelledby="m1"><h2 id="m1" class="xgh">問題1<span class="xgk">課題理解</span></h2>
 <article class="xq" id="l1-1" data-sec="listening"><h3 class="xq-h"><a class="xq-no" href="#l1-1">第1題</a><span class="xq-kind">課題理解</span></h3><div class="xs xl"><div class="anki-card nofuri"><div class="center"><span class="audio-label">▶ 全文音訊</span><audio controls src="../../papers/N2/2025-07/audio/c5f07cf17e3d0705.mp3" style="width:100%;max-width:340px;height:38px" preload="none"></audio></div>
  <p class="q-text"><span></span></p>
  <div class="optbox"><ul class="options"><li data-no="1" data-correct="0"><span class="num">1</span><span class="otx">新しい本にカバーをつける</span><span class="mark"></span></li>
@@ -883,7 +917,8 @@ body.card-open #card{display:block}
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/745b7ca2271a6886.mp3">▶</button><span style="display:none"></span><span class="who f">女</span><div class="txt"><span class="jp masked"><ruby>高い<rt>たかい</rt></ruby><ruby>所<rt>ところ</rt></ruby>から<ruby>海<rt>うみ</rt></ruby>に<ruby>沈む<rt>しずむ</rt></ruby><ruby>夕日<rt>ゆうひ</rt></ruby>を<ruby>見る<rt>みる</rt></ruby>のもいいと<ruby>思う<rt>おもう</rt></ruby>んだけど、そっちはちょっと<ruby>場所<rt>ばしょ</rt></ruby>が<ruby>離れ<rt>はなれ</rt></ruby>ているしね。</span><span class="cn2 masked">雖然從高處看夕陽沉入海中也很好，但那邊位置有點遠呢。</span></div></div>
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/38b169b460f05cdb.mp3">▶</button><span style="display:none"></span><span class="who q">問1</span><div class="txt"><span class="jp masked"><ruby>2人<rt>ふたり</rt></ruby>は1<ruby>日<rt>か</rt></ruby><ruby>目<rt>め</rt></ruby>、どこに<ruby>夕日<rt>ゆうひ</rt></ruby>を<ruby>見<rt>み</rt></ruby>に<ruby>行き<rt>いき</rt></ruby>ますか</span><span class="cn2 masked">兩人第一天去哪裡看夕陽？</span></div></div>
 <div class="script-line"><button class="pbtn" data-a="https://media.learnwithsubs.uk/m/9784d6966fe7b71f.mp3">▶</button><span style="display:none"></span><span class="who q">問2</span><div class="txt"><span class="jp masked"><ruby>2人<rt>ふたり</rt></ruby>は2<ruby>日<rt>か</rt></ruby><ruby>目<rt>め</rt></ruby>、どこに<ruby>夕日<rt>ゆうひ</rt></ruby>を<ruby>見<rt>み</rt></ruby>に<ruby>行き<rt>いき</rt></ruby>ますか</span><span class="cn2 masked">兩人第二天去哪裡看夕陽？</span></div></div><hr class="divider"><div class="qblock"><p class="qb-h">質問1</p><details open><summary>🎯 解析</summary><div class="body"><p>先定<b>第1天</b>。女方說想看「夕日が水に映ってキラキラ」，男方問<b>「鳥が見られる所？（＝さくら公園）」</b>→ 女方<b>「<u>ううん、海沿いの方</u>。ホテルから近いし、<u>1日目の夕方に散歩に行くのにちょうどいい</u>」</b>。「海沿い」對應廣播裡<b>1つ目「夕日通り＝砂浜に沿って続く…海を夕日がオレンジ色に染める」</b>。→ <span class="right">夕日通り（1番）</span>。答案1。</p></div></details></div><div class="qblock"><p class="qb-h">質問2</p><details open><summary>🎯 解析</summary><div class="body"><p>再定<b>第2天</b>。男方<b>「2日目は午後<u>美術館</u>に行くよね。<u>お寺の近く</u>っていう所、美術館から近いんじゃない？<u>お寺を入れた夕焼けの写真</u>を撮りに行こう」</b>。「從上方俯瞰麓のお寺」對應廣播裡<b>2つ目「西が丘＝上から麓のお寺が夕日に染まる様子を見下ろせる」</b>。海に沈む夕日（東山）＝女方<b>「そっちはちょっと場所が離れている」</b>＝否定（排除4）；鳥（さくら公園）第1天已排除（排除3）。→ <span class="right">西が丘（2番）</span>。答案2。</p></div></details></div><details><summary>📝 語法（本題）</summary><div class="body"><div class="gram"><b>〜のにちょうどいい</b>：正適合（用來）…。「散歩に行くのにちょうどいい」＝定第1天海邊。</div><div class="gram"><b>〜っていう所（ところ）</b>：所謂叫…的地方。「お寺の近くっていう所」＝指西が丘。</div><div class="gram"><b>〜が離（はな）れている</b>：距離遠、離得開。★否定「東山」。</div></div></details><details><summary>📖 重點單詞 / 敬語</summary><div class="body"><div class="vocab-row"><span class="w"><span class="v-tag v-shu">熟詞生義</span>入（い）れる</span><span>文中：<b>（拍照時）把…拍進去。「お寺を入れた写真」</b><span class="v-base">平時：放入</span></span></div><div class="vocab-row"><span class="w"><span class="v-tag v-guan">慣用搭配</span>心（こころ）を打（う）たれる</span><span>被打動</span></div><div class="vocab-row"><span class="w"><span class="v-tag v-guan">慣用搭配</span>〜にでも</span><span>（順便）…時也行。「観光の帰りにでも」</span></div><div class="vocab-row"><span class="w">夕日（ゆうひ）／夕焼（ゆうや）け</span><span>夕陽／晚霞。</span></div><div class="vocab-row"><span class="w">砂浜（すなはま）</span><span>沙灘。</span></div><div class="vocab-row"><span class="w">麓（ふもと）</span><span>山腳。</span></div><div class="vocab-row"><span class="w">見下（みお）ろす</span><span>俯視、俯瞰。</span></div><div class="vocab-row"><span class="w">沈（しず）む</span><span>（太陽）落下。</span></div><div class="vocab-row"><span class="w">〜に沿（そ）って</span><span>沿著…</span></div><div class="vocab-row"><span class="w">徐々（じょじょ）に</span><span>逐漸</span></div><div class="vocab-row"><span class="w">染（そ）める</span><span>染（成橙色）</span></div><div class="vocab-row"><span class="w">光景（こうけい）</span><span>景象</span></div><div class="vocab-row"><span class="w">映（うつ）る</span><span>（夕陽）映在（水面）</span></div><div class="vocab-row"><span class="w">照（て）らす</span><span>照耀</span></div><div class="vocab-row"><span class="w">海沿（うみぞ）い</span><span>沿海一帶</span></div><div class="vocab-row"><span class="w">キラキラ</span><span>閃閃發光</span></div></div></details></div></div></details></div></article>
-</section></div>
+</section>
+    </div>
   </section>
 </div>
 
@@ -1652,6 +1687,72 @@ body.card-open #card{display:block}
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   };
   applyTheme(document.documentElement.dataset.theme || 'light');
+
+  // ---------- 完整听力：按考试顺序连续播放全部听力音频 ----------
+  (function initFullListen(){
+    var box = document.getElementById('fullListen');
+    if(!box) return;
+    var list = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq'), function(art){
+      var a = art.querySelector('audio');
+      if(!a) return;
+      var src = a.getAttribute('src');
+      if(!src) return;
+      var no = art.querySelector('.xq-no'), kind = art.querySelector('.xq-kind');
+      var grp = art.closest ? art.closest('.xgrp') : null;
+      var gh = grp ? grp.querySelector('.xgh') : null;
+      var head = '';
+      if(gh){
+        var c = gh.cloneNode(true), k = c.querySelector('.xgk');
+        if(k) k.remove();
+        head = cleanText(c.textContent);
+      }
+      var parts = [head, kind ? cleanText(kind.textContent) : '', no ? cleanText(no.textContent) : ''].filter(Boolean);
+      list.push({src:src, label:parts.join(' · ')});
+    });
+    if(!list.length){ box.style.display = 'none'; return; }
+    var au = document.getElementById('flAudio');
+    var pos = document.getElementById('flPos'), now = document.getElementById('flNow');
+    var gapCb = document.getElementById('flGap');
+    var prevB = document.getElementById('flPrev'), nextB = document.getElementById('flNext');
+    var idx = 0, gapTimer = null;
+    function stopGap(){ if(gapTimer){ clearTimeout(gapTimer); gapTimer = null; } }
+    function render(){
+      pos.textContent = '第 ' + (idx+1) + ' / ' + list.length + ' 段';
+      now.textContent = list[idx].label || ('第 ' + (idx+1) + ' 段');
+      prevB.disabled = idx <= 0;
+      nextB.disabled = idx >= list.length - 1;
+      box.setAttribute('data-idx', idx);
+    }
+    function load(i, play){
+      stopGap();
+      idx = Math.max(0, Math.min(list.length - 1, i));
+      au.src = list[idx].src;
+      render();
+      if(play){ try{ var pr = au.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){} }
+    }
+    function playNext(){
+      if(idx >= list.length - 1){ render(); return; }
+      load(idx + 1, true);
+    }
+    au.addEventListener('ended', function(){
+      if(idx >= list.length - 1) return;
+      if(gapCb && gapCb.checked){ stopGap(); gapTimer = setTimeout(playNext, 2000); }
+      else playNext();
+    });
+    au.addEventListener('pause', stopGap);
+    au.addEventListener('play', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
+        if(!a.paused){ try{ a.pause(); }catch(e){} }
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
+      a.addEventListener('play', function(){ if(!au.paused){ try{ au.pause(); }catch(e){} } });
+    });
+    prevB.onclick = function(){ load(idx - 1, true); };
+    nextB.onclick = function(){ load(idx + 1, true); };
+    load(0, false);
+  })();
 
   showTab(1);
   updateClock();
