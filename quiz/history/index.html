@@ -160,7 +160,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
   </div>
 
   <div class="srcbar">
-    <button class="btn red" id="openBtn" title="直接读取上次授权的 quiz/history 文件夹（首次或文件夹失效时才需要选择一次），只读不会修改文件">打开文件夹</button>
+    <button class="btn red" id="openBtn" title="在新标签页打开 quiz/history 文件夹（查看里面的 JSON 文件）并刷新记录；首次需要选择一次该文件夹">打开文件夹</button>
     <button class="btn" id="reloadBtn">重新读取</button>
     <input type="file" id="dirInput" webkitdirectory multiple hidden>
     <span class="srcstat" id="srcstat"></span>
@@ -778,35 +778,31 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
   $('openBtn').onclick = async function(){
     var btn = this, oldText = btn.textContent;
     function busy(t){ btn.disabled = !!t; btn.textContent = t ? '读取中…' : oldText; }
-    async function done(okText){
-      refreshAll();
-      btn.textContent = okText || oldText;
-      setTimeout(function(){ btn.textContent = oldText; }, 1200);
+    // 1) 先同步在新标签页打开 quiz/history 文件夹（浏览器显示目录列表，能看到里面所有 JSON）
+    var folderUrl = null;
+    try{ if(location.protocol === 'file:') folderUrl = new URL('./', location.href).href; }catch(e){}
+    if(folderUrl){
+      try{ window.open(folderUrl, '_blank'); }catch(e){}
     }
+    // 2) 刷新记录：复用已记住的句柄直接读取；没有句柄/句柄失效时才弹一次选择器
     try{
       busy(true);
-      // 1) 已经记住过 quiz/history：先请求读取权限，再读取；不再弹文件夹选择器
       var h = await findSavedDirHandle();
       if(h){
         dirHandle = h;
         var res = await openSavedDir(h);
         if(res === 'ok'){
           fsSetHandle(h);   // 同步只读句柄，供下次使用（失败不影响本次读取）
-          busy(false);
-          await done('已读取 ' + (dirRecs.length) + ' 份 ✓');
+          refreshAll();
           return;
         }
         if(res === 'denied'){
-          busy(false);
           alert('没有拿到 quiz/history 的读取权限。\n浏览器弹出「允许查看文件」提示时请点「允许」，然后再点一次「打开文件夹」。');
           return;
         }
         dirHandle = null;   // 句柄失效（文件夹被移动/删除）→ 走选择器
       }
-      busy(false);
-      // 2) 首次使用（或句柄失效）：才弹出文件夹选择器，只需选一次
-      if(!window.showDirectoryPicker){ $('dirInput').click(); return; }
-      busy(true);
+      if(!window.showDirectoryPicker){ busy(false); $('dirInput').click(); return; }
       var picked;
       try{
         picked = await window.showDirectoryPicker({id:'runjp-history', mode:'read'});
@@ -816,23 +812,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       }
       var res2 = await openSavedDir(picked);
       if(res2 === 'invalid'){
-        busy(false);
         alert('请选择 quiz/history 文件夹（当前选的是「' + (picked && picked.name || '?') + '」）。');
         return;
       }
       if(res2 === 'denied'){
-        busy(false);
         alert('已选择文件夹，但没有拿到读取权限。请再点一次「打开文件夹」并允许访问。');
         return;
       }
       dirHandle = picked;
       fsSetHandle(picked);
-      busy(false);
-      await done('已读取 ' + dirRecs.length + ' 份 ✓');
+      refreshAll();
     }catch(err){
-      busy(false);
       if(err && err.name === 'AbortError') return;
       alert('打开文件夹失败：'+(err && err.message ? err.message : err));
+    }finally{
+      busy(false);
     }
   };
 
