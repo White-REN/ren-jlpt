@@ -220,6 +220,20 @@ audio{height:38px}
 #fullListen .fl-now{font-size:13.5px;font-weight:700;color:var(--pg-text)}
 #fullListen .fl-gap{margin-left:auto;font-size:12px;color:var(--pg-muted);display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
 #fullListen #flAudio{display:none}
+#fullListen.fl-single .fl-skip,#fullListen.fl-single .fl-gap{display:none}
+
+/* 聴解单题音频：自定义紧凑播放条（替换原生白色 audio） */
+#sec-listening article.xq audio.qa-native{display:none}
+.qa-bar{display:flex;align-items:center;gap:8px;width:100%;max-width:360px;margin:4px auto 0;
+  background:var(--pg-opt-bg);border:1px solid var(--pg-line);border-radius:999px;padding:5px 12px 5px 6px}
+.qa-play{width:28px;height:28px;border-radius:50%;border:0;background:#e60012;color:#fff;display:grid;place-items:center;
+  cursor:pointer;flex:none;padding:0;transition:transform .1s,opacity .15s}
+.qa-play:hover{opacity:.9}
+.qa-play:active{transform:scale(.94)}
+.qa-play svg{width:14px;height:14px;fill:#fff;display:block}
+.qa-time{font-size:11px;color:var(--pg-muted);font-variant-numeric:tabular-nums;flex:none;min-width:32px;text-align:center}
+.qa-track{flex:1;height:6px;border-radius:999px;background:var(--pg-line);position:relative;cursor:pointer;min-width:60px;overflow:hidden;touch-action:none}
+.qa-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#e60012;border-radius:999px}
 
 /* ===== 单页 / 双页显示 =====
    双页 = 相邻两题左右并排（不是上下分栏）；読解 = 左文章、右问题与选项 */
@@ -414,10 +428,10 @@ body.card-open #card{display:block}
   </section>
   <section class="tabpage" id="page2">
     <div id="sec-listening" data-key="listening">
-      <div id="fullListen" aria-label="完整听力">
+      <div id="fullListen" data-full="../../papers/N2/2014-07/audio/full.mp3" aria-label="完整听力">
         <div class="fl-head">
           <span class="fl-title">完整听力</span>
-          <span class="fl-sub">按考试顺序连续播放全部听力音频</span>
+          <span class="fl-sub" id="flSub">按考试顺序连续播放 · 直接点这里就行，不用逐题点下面的音频</span>
           <span class="fl-pos" id="flPos"></span>
         </div>
         <div class="fl-bar">
@@ -1739,28 +1753,95 @@ body.card-open #card{display:block}
   };
   applyTheme(document.documentElement.dataset.theme || 'light');
 
-  // ---------- 完整听力：按考试顺序连续播放全部听力音频（自定义播放条） ----------
+  // ---------- 音频播放条公共：互斥播放（同一时间只响一个） ----------
+  var qAudios = [];
+  function pauseOtherAudios(except){
+    qAudios.forEach(function(a){ if(a !== except && !a.paused){ try{ a.pause(); }catch(e){} } });
+    var fa = document.getElementById('flAudio');
+    if(fa && fa !== except && !fa.paused){ try{ fa.pause(); }catch(e){} }
+  }
+  var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+  function fmtTime(sec){ sec = Math.max(0, Math.floor(sec || 0)); var m = Math.floor(sec/60), r = sec%60; return (m<10?'0':'')+m+':'+(r<10?'0':'')+r; }
+  function bindSeek(track, audio, onSeek){
+    var drag = false;
+    function seekAt(cx){
+      var d = audio.duration; if(!isFinite(d) || d <= 0) return;
+      var r = track.getBoundingClientRect(); if(!r.width) return;
+      var ratio = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+      try{ audio.currentTime = ratio * d; }catch(e){}
+      if(onSeek) onSeek(ratio);
+    }
+    track.addEventListener('pointerdown', function(ev){ drag = true; try{ track.setPointerCapture(ev.pointerId); }catch(e){} seekAt(ev.clientX); ev.preventDefault(); });
+    track.addEventListener('pointermove', function(ev){ if(drag) seekAt(ev.clientX); });
+    track.addEventListener('pointerup', function(){ drag = false; });
+    track.addEventListener('pointercancel', function(){ drag = false; });
+  }
+
+  // ---------- 聴解单题音频：替换成和主题一致的紧凑播放条 ----------
+  function enhanceQuestionAudio(a){
+    a.classList.add('qa-native');
+    var bar = document.createElement('div');
+    bar.className = 'qa-bar';
+    bar.innerHTML = '<button type="button" class="qa-play" aria-label="播放"></button>' +
+      '<span class="qa-time qa-cur">00:00</span>' +
+      '<div class="qa-track"><div class="qa-fill"></div></div>' +
+      '<span class="qa-time qa-dur">00:00</span>';
+    a.parentNode.insertBefore(bar, a.nextSibling);
+    var playB = bar.querySelector('.qa-play'), curEl = bar.querySelector('.qa-cur'), durEl = bar.querySelector('.qa-dur');
+    var track = bar.querySelector('.qa-track'), fill = bar.querySelector('.qa-fill');
+    function setIcon(p){ playB.innerHTML = p ? ICON_PAUSE : ICON_PLAY; playB.setAttribute('aria-label', p ? '暂停' : '播放'); }
+    function paint(){
+      curEl.textContent = fmtTime(a.currentTime);
+      var d = a.duration;
+      if(isFinite(d) && d > 0){ durEl.textContent = fmtTime(d); fill.style.width = Math.max(0, Math.min(100, a.currentTime / d * 100)) + '%'; }
+    }
+    playB.onclick = function(){
+      if(a.paused){
+        if(a.ended){ try{ a.currentTime = 0; }catch(e){} }
+        pauseOtherAudios(a);
+        try{ var pr = a.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){}
+      }else{ a.pause(); }
+    };
+    a.addEventListener('play', function(){ setIcon(true); pauseOtherAudios(a); paint(); });
+    a.addEventListener('pause', function(){ setIcon(false); });
+    a.addEventListener('ended', function(){ setIcon(false); paint(); });
+    a.addEventListener('loadedmetadata', paint);
+    a.addEventListener('durationchange', paint);
+    a.addEventListener('timeupdate', paint);
+    bindSeek(track, a, paint);
+    setIcon(false);
+    qAudios.push(a);
+  }
+
+  // ---------- 完整听力：有原版完整音频就直接用它；没有则按顺序连续播放单题音频 ----------
   (function initFullListen(){
     var box = document.getElementById('fullListen');
     if(!box) return;
+    var fullSrc = box.getAttribute('data-full');
+    var single = !!fullSrc;
     var list = [];
-    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq'), function(art){
-      var a = art.querySelector('audio');
-      if(!a) return;
-      var src = a.getAttribute('src');
-      if(!src) return;
-      var no = art.querySelector('.xq-no'), kind = art.querySelector('.xq-kind');
-      var grp = art.closest ? art.closest('.xgrp') : null;
-      var gh = grp ? grp.querySelector('.xgh') : null;
-      var head = '';
-      if(gh){
-        var c = gh.cloneNode(true), k = c.querySelector('.xgk');
-        if(k) k.remove();
-        head = cleanText(c.textContent);
-      }
-      var parts = [head, kind ? cleanText(kind.textContent) : '', no ? cleanText(no.textContent) : ''].filter(Boolean);
-      list.push({src:src, label:parts.join(' · ')});
-    });
+    if(single){
+      list.push({src: fullSrc, label: '原版完整听力（含例题、读题指示与答题留白）'});
+    }else{
+      Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq'), function(art){
+        var a = art.querySelector('audio');
+        if(!a) return;
+        var src = a.getAttribute('src');
+        if(!src) return;
+        var no = art.querySelector('.xq-no'), kind = art.querySelector('.xq-kind');
+        var grp = art.closest ? art.closest('.xgrp') : null;
+        var gh = grp ? grp.querySelector('.xgh') : null;
+        var head = '';
+        if(gh){
+          var c = gh.cloneNode(true), k = c.querySelector('.xgk');
+          if(k) k.remove();
+          head = cleanText(c.textContent);
+        }
+        var parts = [head, kind ? cleanText(kind.textContent) : '', no ? cleanText(no.textContent) : ''].filter(Boolean);
+        list.push({src:src, label:parts.join(' · ')});
+      });
+    }
     if(!list.length){ box.style.display = 'none'; return; }
     var au = document.getElementById('flAudio');
     var pos = document.getElementById('flPos'), now = document.getElementById('flNow');
@@ -1769,13 +1850,20 @@ body.card-open #card{display:block}
     var playB = document.getElementById('flPlay');
     var curEl = document.getElementById('flCur'), durEl = document.getElementById('flDur');
     var track = document.getElementById('flTrack'), fill = document.getElementById('flFill');
-    var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
-    var ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
-    function fmtTime(sec){ sec = Math.max(0, Math.floor(sec || 0)); var m = Math.floor(sec/60), r = sec%60; return (m<10?'0':'')+m+':'+(r<10?'0':'')+r; }
+    var sub = document.getElementById('flSub');
+    if(single){
+      box.classList.add('fl-single');
+      if(sub) sub.textContent = '原版完整音频（含例题、读题指示与答题留白）· 直接点这里就行，不用逐题点下面的音频';
+    }
     function setPlayIcon(playing){ playB.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; playB.setAttribute('aria-label', playing ? '暂停' : '播放'); }
     var idx = 0, gapTimer = null;
     function stopGap(){ if(gapTimer){ clearTimeout(gapTimer); gapTimer = null; } }
     function render(){
+      if(single){
+        pos.textContent = '原版完整音频';
+        now.textContent = list[0].label;
+        return;
+      }
       pos.textContent = '第 ' + (idx+1) + ' / ' + list.length + ' 段';
       now.textContent = list[idx].label || ('第 ' + (idx+1) + ' 段');
       prevB.disabled = idx <= 0;
@@ -1789,33 +1877,34 @@ body.card-open #card{display:block}
       au.src = list[idx].src;
       resetProgress();
       render();
-      if(play){ try{ var pr = au.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){} }
+      if(play){ pauseOtherAudios(au); try{ var pr = au.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){} }
     }
     function playNext(){
-      if(idx >= list.length - 1){ render(); return; }
+      if(single || idx >= list.length - 1){ render(); return; }
       load(idx + 1, true);
     }
     playB.onclick = function(){
       if(au.paused){
         if(au.ended){
-          if(idx >= list.length - 1) load(0, true);
-          else load(idx + 1, true);
-        }else{
-          try{ var pr = au.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){}
+          if(single){ try{ au.currentTime = 0; }catch(e){} pauseOtherAudios(au); try{ var p0 = au.play(); if(p0 && p0.catch) p0.catch(function(){}); }catch(e){} return; }
+          if(idx >= list.length - 1){ load(0, true); return; }
+          load(idx + 1, true);
+          return;
         }
+        pauseOtherAudios(au);
+        try{ var pr = au.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){}
       }else{
         au.pause();
       }
     };
     au.addEventListener('play', function(){
       setPlayIcon(true);
-      Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
-        if(!a.paused){ try{ a.pause(); }catch(e){} }
-      });
+      pauseOtherAudios(au);
     });
     au.addEventListener('pause', function(){ stopGap(); setPlayIcon(false); });
     au.addEventListener('ended', function(){
       setPlayIcon(false);
+      if(single) return;
       if(idx >= list.length - 1) return;
       if(gapCb && gapCb.checked){ stopGap(); gapTimer = setTimeout(playNext, 2000); }
       else playNext();
@@ -1831,34 +1920,21 @@ body.card-open #card{display:block}
       curEl.textContent = fmtTime(au.currentTime);
       if(isFinite(d) && d > 0) fill.style.width = Math.max(0, Math.min(100, au.currentTime / d * 100)) + '%';
     });
-    function seekAt(clientX){
+    bindSeek(track, au, function(ratio){
       var d = au.duration;
-      if(!isFinite(d) || d <= 0) return;
-      var r = track.getBoundingClientRect();
-      if(!r.width) return;
-      var ratio = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
-      try{ au.currentTime = ratio * d; }catch(e){}
-      fill.style.width = (ratio * 100) + '%';
-      curEl.textContent = fmtTime(ratio * d);
-    }
-    var dragging = false;
-    track.addEventListener('pointerdown', function(ev){
-      dragging = true;
-      try{ track.setPointerCapture(ev.pointerId); }catch(e){}
-      seekAt(ev.clientX);
-      ev.preventDefault();
+      if(isFinite(d) && d > 0){
+        fill.style.width = (ratio * 100) + '%';
+        curEl.textContent = fmtTime(ratio * d);
+      }
     });
-    track.addEventListener('pointermove', function(ev){ if(dragging) seekAt(ev.clientX); });
-    track.addEventListener('pointerup', function(){ dragging = false; });
-    track.addEventListener('pointercancel', function(){ dragging = false; });
-    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), function(a){
-      a.addEventListener('play', function(){ if(!au.paused){ try{ au.pause(); }catch(e){} } });
-    });
-    prevB.onclick = function(){ load(idx - 1, true); };
-    nextB.onclick = function(){ load(idx + 1, true); };
+    prevB.onclick = function(){ if(!single) load(idx - 1, true); };
+    nextB.onclick = function(){ if(!single) load(idx + 1, true); };
     load(0, false);
     setPlayIcon(false);
   })();
+
+  // 给每个单题音频装上自定义播放条
+  Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), enhanceQuestionAudio);
   showTab(1);
   updateClock();
 })();
