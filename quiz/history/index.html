@@ -151,7 +151,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
 
   <div class="empty" id="empty">
     <b>还没有做题记录。</b><br>
-    1. 在模拟考页<b>完整做完</b>（三科全部题目作答）交卷时，会提示选择一次 <code>quiz/history</code> 文件夹并允许访问——之后每次完整交卷都会自动把成绩保存成 JSON 到这里（如果点了取消，则改为自动下载 <code>n2-考次-时间.json</code>，把它放进 <code>quiz/history</code> 即可）。<br>
+    1. 在模拟考页<b>交卷</b>时（完整做完或未完整做完都行），会提示选择一次 <code>quiz/history</code> 文件夹并允许访问——之后每次交卷都会自动把本次成绩保存成 JSON 到这里；<b>未完整做完的也会保存</b>，只是不计入做题次数 / 最高 / 平均 / 趋势 / 高频错题等统计（如果点了取消，则改为自动下载 <code>n2-考次-时间.json</code>，把它放进 <code>quiz/history</code> 即可）。<br>
     2. 点上方「打开文件夹」，选择 <code>quiz/history</code>（<b>只读</b>，不会改文件；默认定位到上次的文件夹），页面会读取其中所有 JSON。<br>
     3. 也可以把 JSON 文件直接拖到本页。
   </div>
@@ -330,6 +330,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
           tx.objectStore(FS_STORE).put(h, FS_KEY);
           tx.oncomplete = function(){ resolve(true); };
           tx.onerror = function(){ resolve(false); };
+          tx.onabort = function(){ resolve(false); };
         }catch(e){ resolve(false); }
       });
     });
@@ -700,7 +701,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
           return false;
         }
         dirHandle = h;
-        return fsSetHandle(h).then(function(){ return loadBoundDir(false); });
+        fsSetHandle(h);   // 记住句柄（仅用于下次默认定位；失败不影响本次读取）
+        return loadBoundDir(false);
       });
     }).then(function(ok){
       if(ok === false) return;

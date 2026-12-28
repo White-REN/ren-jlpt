@@ -774,6 +774,7 @@ audio{height:38px}
             tx.objectStore('handles').put(h, key);
             tx.oncomplete = function(){ resolve(true); };
             tx.onerror = function(){ resolve(false); };
+            tx.onabort = function(){ resolve(false); };
           }catch(e){ resolve(false); }
         };
         req.onerror = function(){ resolve(false); };
@@ -806,7 +807,7 @@ audio{height:38px}
     el.textContent = '自动存档：' + text;
     el.classList.toggle('ok', !!ok);
   }
-  // 扫描 quiz/history 里本卷已有的存档：{count: 完整记录数, dup: 是否已存在相同作答}
+  // 扫描 quiz/history 里本卷已有的存档：{count: 完整做完的记录数, dup: 是否已存在相同作答（含未完整）}
   async function scanFolder(h, sig){
     var list = [];
     try{
@@ -815,16 +816,18 @@ audio{height:38px}
         try{
           var f = await e.getFile();
           var o = JSON.parse(await f.text());
-          if(o && o.code === CODE && o.counted !== false && o.result && o.result.complete !== false) list.push(o);
+          if(o && o.code === CODE && o.result) list.push(o);
         }catch(x){}
       }
     }catch(e){}
-    var dup = false;
+    var dup = false, count = 0;
     list.forEach(function(o){
+      var isComplete = !(o.counted === false || o.result.complete === false);
+      if(isComplete) count++;
       if(!sig) return;
       if(o.sig === sig || (o.answers && answersSig(o.answers) === sig)) dup = true;
     });
-    return {count:list.length, dup:dup};
+    return {count:count, dup:dup};
   }
 
   function autoArchive(res, sig){
@@ -834,13 +837,16 @@ audio{height:38px}
     function fallback(why){
       try{
         downloadJSON(name, payload);
-        finish('已自动下载 ' + name + '（' + why + '）；把文件放进 quiz/history 文件夹，或下次完整交卷时再选择该文件夹', false);
+        finish('已自动下载 ' + name + '（' + why + '）；把文件放进 quiz/history 文件夹，或下次交卷时再选择该文件夹', false);
       }catch(e){ finish('自动导出失败：' + (e && e.message ? e.message : e), false); }
     }
     function markDup(count){
       if(lastNotice){ lastNotice.dup = true; lastNotice.n = count; }
       var nt = document.querySelector('#rtable .notice');
-      if(nt){ nt.className = 'notice'; nt.textContent = '与已记录的完整作答完全相同，不重复计数、不重复导出。'; }
+      if(nt){
+        nt.className = 'notice';
+        nt.textContent = payload.counted ? '与已记录的完整作答完全相同，不重复计数、不重复导出。' : '与已记录的作答完全相同，不重复导出。';
+      }
     }
     function saveTo(h){
       return h.queryPermission({mode:'readwrite'}).then(function(perm){
@@ -851,16 +857,20 @@ audio{height:38px}
         return scanFolder(h, sig).then(function(info){
           if(info.dup){
             markDup(info.count);
-            finish('与已记录的完整作答相同，不重复计数、未重复导出（累计 ' + info.count + ' 次）', false);
+            finish(payload.counted
+              ? ('与已记录的完整作答相同，不重复计数、未重复导出（累计 ' + info.count + ' 次）')
+              : '与已记录的作答相同，未重复导出', false);
             return;
           }
-          payload.attempts = info.count + 1;
+          payload.attempts = info.count + (payload.counted ? 1 : 0);
           return h.getFileHandle(name, {create:true})
             .then(function(fh){ return fh.createWritable(); })
             .then(function(w){ return Promise.resolve(w.write(JSON.stringify(payload, null, 2))).then(function(){ return w.close(); }); })
             .then(function(){
               if(lastNotice){ lastNotice.n = payload.attempts; }
-              finish('已保存到 quiz/history → ' + name + '（累计 ' + payload.attempts + ' 次；到「历史记录」页点「重新读取」即可看到）', true);
+              finish('已保存到 quiz/history → ' + name + (payload.counted
+                ? ('（累计 ' + payload.attempts + ' 次；到「历史记录」页点「重新读取」即可看到）')
+                : '（未完整做完，不计入做题次数；到「历史记录」页点「重新读取」即可看到）'), !!payload.counted);
             });
         });
       });
@@ -868,7 +878,7 @@ audio{height:38px}
     // 首次（或句柄失效）：交卷时弹授权——确认 → 选 quiz/history → 允许读写
     function pickAndWrite(){
       if(!window.showDirectoryPicker){ fallback('当前浏览器不支持选择文件夹'); return; }
-      var ok = window.confirm('完整交卷！\n\n要把成绩自动保存一份到 quiz/history 文件夹吗？\n首次使用需要你选择一次该文件夹并允许访问，以后完整交卷会自动保存，不再询问。\n\n点「确定」→ 选择 quiz/history 文件夹\n点「取消」→ 只自动下载 JSON');
+      var ok = window.confirm('交卷！\n\n要把本次成绩自动保存一份到 quiz/history 文件夹吗？\n（未完整做完也会保存，只是不计入做题次数）\n首次使用需要你选择一次该文件夹并允许访问，以后每次交卷都会自动保存，不再询问。\n\n点「确定」→ 选择 quiz/history 文件夹\n点「取消」→ 只自动下载 JSON');
       if(!ok){ fallback('未选择存档文件夹'); return; }
       var opts = {id:'runjp-history', mode:'readwrite'};
       var hint = histWriteHandle || histHintHandle;
@@ -925,11 +935,8 @@ audio{height:38px}
     save();
     setAutoSave('准备中…', false);
     showResult(res, lastNotice);
-    if(counted){
-      autoArchive(res, answersSig(state.answers));
-    }else{
-      setAutoSave('未完整做完，不自动导出（手动「导出 JSON」仍可用）', false);
-    }
+    // 完整做完与未完整做完都保存一份到 quiz/history；区别只在 counted（是否计入次数/平均）
+    autoArchive(res, answersSig(state.answers));
   };
 
   function showResult(res, info){
@@ -1140,7 +1147,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
 
   <div class="empty" id="empty">
     <b>还没有做题记录。</b><br>
-    1. 在模拟考页<b>完整做完</b>（三科全部题目作答）交卷时，会提示选择一次 <code>quiz/history</code> 文件夹并允许访问——之后每次完整交卷都会自动把成绩保存成 JSON 到这里（如果点了取消，则改为自动下载 <code>n2-考次-时间.json</code>，把它放进 <code>quiz/history</code> 即可）。<br>
+    1. 在模拟考页<b>交卷</b>时（完整做完或未完整做完都行），会提示选择一次 <code>quiz/history</code> 文件夹并允许访问——之后每次交卷都会自动把本次成绩保存成 JSON 到这里；<b>未完整做完的也会保存</b>，只是不计入做题次数 / 最高 / 平均 / 趋势 / 高频错题等统计（如果点了取消，则改为自动下载 <code>n2-考次-时间.json</code>，把它放进 <code>quiz/history</code> 即可）。<br>
     2. 点上方「打开文件夹」，选择 <code>quiz/history</code>（<b>只读</b>，不会改文件；默认定位到上次的文件夹），页面会读取其中所有 JSON。<br>
     3. 也可以把 JSON 文件直接拖到本页。
   </div>
@@ -1319,6 +1326,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
           tx.objectStore(FS_STORE).put(h, FS_KEY);
           tx.oncomplete = function(){ resolve(true); };
           tx.onerror = function(){ resolve(false); };
+          tx.onabort = function(){ resolve(false); };
         }catch(e){ resolve(false); }
       });
     });
@@ -1689,7 +1697,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
           return false;
         }
         dirHandle = h;
-        return fsSetHandle(h).then(function(){ return loadBoundDir(false); });
+        fsSetHandle(h);   // 记住句柄（仅用于下次默认定位；失败不影响本次读取）
+        return loadBoundDir(false);
       });
     }).then(function(ok){
       if(ok === false) return;
