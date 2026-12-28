@@ -1601,7 +1601,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
   </div>
 
   <div class="srcbar">
-    <button class="btn red" id="openBtn" title="只读打开 quiz/history 文件夹（默认定位到上次的文件夹），不会修改其中的文件">打开文件夹</button>
+    <button class="btn red" id="openBtn" title="直接读取上次授权的 quiz/history 文件夹（首次或文件夹失效时才需要选择一次），只读不会修改文件">打开文件夹</button>
     <button class="btn" id="reloadBtn">重新读取</button>
     <input type="file" id="dirInput" webkitdirectory multiple hidden>
     <span class="srcstat" id="srcstat"></span>
@@ -1610,7 +1610,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
   <div class="empty" id="empty">
     <b>还没有做题记录。</b><br>
     1. 在模拟考页点「<b>交卷 / 暂存</b>」→ 选「交卷」或「暂存」时，会提示选择一次 <code>quiz/history</code> 文件夹并允许访问——之后每次交卷 / 暂存都会自动保存一份 JSON 到这里。未完整做完或暂存的不计入做题次数 / 最高 / 平均 / 趋势 / 高频错题等统计；暂存和未完整的记录可以在本页点「<b>继续</b>」接着做（如果点了取消，则改为自动下载 JSON，把它放进 <code>quiz/history</code> 即可）。<br>
-    2. 点上方「打开文件夹」，选择 <code>quiz/history</code>（<b>只读</b>，不会改文件；默认定位到上次的文件夹），页面会读取其中所有 JSON。<br>
+    2. 点上方「打开文件夹」：首次选一次 <code>quiz/history</code>（<b>只读</b>，不会改文件），之后会直接读取这个文件夹，不再弹选择器（浏览器若要求授权点「允许」即可）。<br>
     3. 也可以把 JSON 文件直接拖到本页。
   </div>
 
@@ -2173,33 +2173,71 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
     if(!h || h.name !== 'history' || !h.getFileHandle) return Promise.resolve(false);
     return h.getFileHandle('index.html').then(function(){ return true; }).catch(function(){ return false; });
   }
-  $('openBtn').onclick = function(){
+  // 找已记住的 quiz/history 句柄：当前 > 历史页只读句柄 historyDir > 考卷页授权过的写句柄 historyWriteDir
+  async function findSavedDirHandle(){
+    if(dirHandle) return dirHandle;
+    var h = await fsGetHandle();
+    if(h) return h;
+    try{
+      return await new Promise(function(resolve){
+        try{
+          var req = indexedDB.open(FS_DB, 1);
+          req.onupgradeneeded = function(){ if(!req.result.objectStoreNames.contains(FS_STORE)) req.result.createObjectStore(FS_STORE); };
+          req.onsuccess = function(){
+            var db = req.result;
+            if(!db.objectStoreNames.contains(FS_STORE)){ resolve(null); return; }
+            try{
+              var g = db.transaction(FS_STORE,'readonly').objectStore(FS_STORE).get('historyWriteDir');
+              g.onsuccess = function(){ resolve(g.result || null); };
+              g.onerror = function(){ resolve(null); };
+            }catch(e){ resolve(null); }
+          };
+          req.onerror = function(){ resolve(null); };
+        }catch(e){ resolve(null); }
+      });
+    }catch(e){ return null; }
+  }
+
+  $('openBtn').onclick = async function(){
+    // 1) 已经记住过 quiz/history：直接请求读取权限并读取，不再弹文件夹选择器
+    var h = await findSavedDirHandle();
+    if(h){
+      var good = await isHistoryDir(h);
+      if(good){
+        dirHandle = h;
+        var ok = await loadBoundDir(true);
+        if(ok){
+          fsSetHandle(h);   // 同步只读句柄，供下次打开/定位用（失败不影响本次读取）
+          refreshAll();
+        }else{
+          alert('没有拿到 quiz/history 的读取权限。请再点一次「打开文件夹」，在浏览器弹出的提示里点「允许」。');
+        }
+        return;
+      }
+      dirHandle = null;   // 旧句柄失效（文件夹被移动/删除）
+    }
+    // 2) 首次使用（或句柄失效）：才弹出文件夹选择器，只需选一次
     if(!window.showDirectoryPicker){ $('dirInput').click(); return; }
     var opts = {id:'runjp-history', mode:'read'};
-    if(dirHandle && dirHandle.kind === 'directory'){ opts.startIn = dirHandle; }
-    var pick = window.showDirectoryPicker(opts).catch(function(err){
-      if(err && err.name === 'AbortError') throw err;
-      if(opts.startIn){ delete opts.startIn; return window.showDirectoryPicker(opts); }
-      throw err;
-    });
-    pick.then(function(h){
-      return isHistoryDir(h).then(function(good){
-        if(!good){
-          alert('请选择 quiz/history 文件夹（当前选的是「' + (h && h.name || '?') + '」）。');
-          return false;
-        }
-        dirHandle = h;
-        fsSetHandle(h);   // 记住句柄（仅用于下次默认定位；失败不影响本次读取）
-        return loadBoundDir(false);
+    try{
+      var picked = await window.showDirectoryPicker(opts).catch(function(err){
+        if(err && err.name === 'AbortError') throw err;
+        return window.showDirectoryPicker({id:'runjp-history', mode:'read'});
       });
-    }).then(function(ok){
-      if(ok === false) return;
+      var ok2 = await isHistoryDir(picked);
+      if(!ok2){
+        alert('请选择 quiz/history 文件夹（当前选的是「' + (picked && picked.name || '?') + '」）。');
+        return;
+      }
+      dirHandle = picked;
+      fsSetHandle(picked);
+      var loaded = await loadBoundDir(false);
       refreshAll();
-      if(!ok) alert('已选择文件夹，但没有拿到读取权限。请再点一次「打开文件夹」并允许访问。');
-    }).catch(function(err){
+      if(!loaded) alert('已选择文件夹，但没有拿到读取权限。请再点一次「打开文件夹」并允许访问。');
+    }catch(err){
       if(err && err.name === 'AbortError') return;
       alert('打开文件夹失败：'+(err && err.message ? err.message : err));
-    });
+    }
   };
 
   $('dirInput').onchange = function(){
@@ -2241,11 +2279,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
   // ---------- 启动 ----------
   (function init(){
     refreshAll();
-    fsGetHandle().then(function(h){
-      if(!h) return;
-      dirHandle = h;
-      loadBoundDir(false).then(function(){ refreshAll(); });
-    }).catch(function(){});
+    (async function(){
+      try{
+        var h = await findSavedDirHandle();
+        if(!h) return;
+        if(!(await isHistoryDir(h))) return;
+        dirHandle = h;
+        await loadBoundDir(false);
+        refreshAll();
+      }catch(e){}
+    })();
   })();
 })();
 </script>
