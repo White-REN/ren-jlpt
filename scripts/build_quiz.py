@@ -383,7 +383,7 @@ __DARK_CSS__
 :root{
   --pg-bg:#f3f4f6; --pg-text:#1d1d1f; --pg-card:#ffffff; --pg-card-line:rgba(0,0,0,.07);
   --pg-shadow:0 4px 18px rgba(0,0,0,.06); --pg-muted:#5b6069; --pg-dim:#8a8f98;
-  --pg-line:#e2e2e6; --pg-opt-bg:#ffffff; --pg-opt-hover:#fff7f7; --pg-picked:#ffecec; --pg-picked-line:#e60012;
+  --pg-line:#e2e2e6; --pg-opt-bg:#ffffff; --pg-opt-hover:#fff7f7; --pg-picked:#fff1f1; --pg-picked-line:#e60012;
   --pg-ok-bg:#e9f7ef; --pg-ok:#2e9d5b; --pg-ng-bg:#fdecec; --pg-ng:#e24b4a;
   --pg-blank:#fff3c4; --pg-chip:#1d1d1f;
   --pg-modal-bg:#ffffff; --pg-modal-line:#eeeeee;
@@ -391,7 +391,7 @@ __DARK_CSS__
 html[data-theme="dark"]{
   --pg-bg:#16171a; --pg-text:#e9eaee; --pg-card:#202228; --pg-card-line:rgba(255,255,255,.10);
   --pg-shadow:0 4px 18px rgba(0,0,0,.35); --pg-muted:#a7acb6; --pg-dim:#8f95a0;
-  --pg-line:#343842; --pg-opt-bg:#272a31; --pg-opt-hover:#302a2c; --pg-picked:#3a2326; --pg-picked-line:#ff4d5a;
+  --pg-line:#343842; --pg-opt-bg:#272a31; --pg-opt-hover:#2b2e36; --pg-picked:#2f323a; --pg-picked-line:#ff4d5a;
   --pg-ok-bg:#1f3328; --pg-ok:#57c98a; --pg-ng-bg:#3a2326; --pg-ng:#ff7b7b;
   --pg-blank:#4a3f14; --pg-chip:#3a3d45;
   --pg-modal-bg:#202228; --pg-modal-line:#343842;
@@ -450,7 +450,15 @@ body>header, body>nav, footer, .mainnav{display:none!important}
   display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border:1.5px solid var(--pg-line);
   border-radius:12px;margin:7px 0;cursor:pointer;font-size:17px;line-height:1.7;background:var(--pg-opt-bg);color:var(--pg-text);transition:.12s}
 .opts li:hover,.options li:hover,.options>.opt:hover,.qopts>.qopt:hover,.qopts>.opt:hover{border-color:var(--pg-picked-line);background:var(--pg-opt-hover)}
-.opts li.picked,.options li.picked,.options>.opt.picked,.qopts>.qopt.picked,.qopts>.opt.picked{border-color:var(--pg-picked-line);background:var(--pg-picked);font-weight:600}
+.opts li.picked,.options li.picked,.options>.opt.picked,.qopts>.qopt.picked,.qopts>.opt.picked{
+  border-color:var(--pg-picked-line);background:var(--pg-picked);font-weight:700;
+  box-shadow:inset 0 0 0 1px var(--pg-picked-line)}
+/* 选中的选项：序号变实心红胶囊 + 右侧「已选」标签，一眼可见 */
+.opts li.picked .n,.options li.picked .no,.options li.picked .num,.qopts li.picked .num,.qopts li.picked .no{
+  background:var(--pg-picked-line);color:#fff;border-radius:6px;padding:0 5px;min-width:18px;text-align:center}
+.opts li.picked::after,.options li.picked::after,.options>.opt.picked::after,.qopts>.qopt.picked::after,.qopts>.opt.picked::after{
+  content:'已选';flex:none;margin-left:auto;align-self:center;background:var(--pg-picked-line);color:#fff;
+  font-size:11px;font-weight:700;line-height:1;padding:3px 8px;border-radius:999px;white-space:nowrap}
 .n .no .num .onum,.onum{color:var(--pg-picked-line);font-weight:800;margin-right:4px;flex:none}
 .options li>.num,.opt>.no,.opt>.n{flex:none}
 .correct,.opt.correct{background:var(--pg-ok-bg)!important;border-color:var(--pg-ok)!important}
@@ -462,8 +470,6 @@ html[data-theme="dark"] .xq .xv,html[data-theme="dark"] .xq .xg{background:trans
 .qhead{font-size:17px;line-height:1.8;color:var(--pg-text)}
 .qhead .qno{display:inline-block;background:#e60012;color:#fff;border-radius:8px;
   padding:1px 8px;font-weight:800;margin-right:6px;font-size:14px}
-.qhead .blank,.qhead .blank.sm{background:var(--pg-picked);color:var(--pg-picked-line);border-bottom:0;
-  border-radius:6px;padding:0 6px;font-weight:800}
 
 /* 阅读 */
 .rwrap{margin:4px 0}
