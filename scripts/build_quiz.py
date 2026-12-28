@@ -517,15 +517,12 @@ body.card-open #card{display:block}
 .qc-sh{display:flex;justify-content:space-between;font-size:11.5px;color:var(--pg-muted);font-weight:700;margin:0 2px 5px}
 .qc-cnt{font-variant-numeric:tabular-nums;font-weight:600}
 .qc-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
-.qj{appearance:none;border:1.5px solid var(--pg-line);background:var(--pg-opt-bg);color:var(--pg-muted);
+.qj{appearance:none;border:1.5px solid var(--pg-line);background:var(--pg-opt-bg);color:var(--pg-text);
   border-radius:8px;font:inherit;font-size:11.5px;font-weight:700;height:26px;padding:0;cursor:pointer;
-  font-variant-numeric:tabular-nums;line-height:1;transition:background .12s,border-color .12s,color .12s}
-.qj:hover{border-color:var(--pg-picked-line);color:var(--pg-picked-line)}
-/* 已答：浅红底 + 红字（低饱和，不刺眼）；当前题：实心红底白字 + 红圈 */
-.qj.ans{background:var(--pg-picked);border-color:var(--pg-picked-line);color:var(--pg-picked-line);font-weight:800}
-html[data-theme="dark"] .qj.ans{background:#33262a;border-color:#7a3a41;color:#ffa6ad}
-.qj.cur,.qj.ans.cur{background:var(--pg-picked-line);border-color:var(--pg-picked-line);color:#fff;font-weight:800;
-  box-shadow:0 0 0 2px var(--pg-card),0 0 0 4px var(--pg-picked-line)}
+  font-variant-numeric:tabular-nums;line-height:1}
+.qj:hover{border-color:var(--pg-picked-line)}
+.qj.ans{background:var(--pg-picked-line);border-color:var(--pg-picked-line);color:#fff}
+.qj.cur{box-shadow:0 0 0 2px var(--pg-card),0 0 0 4px var(--pg-picked-line)}
 .qc-next{width:100%;margin-top:2px;border:1px solid var(--pg-line);background:var(--pg-opt-bg);color:var(--pg-text);
   border-radius:10px;padding:7px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .qc-next:hover{border-color:var(--pg-picked-line);color:var(--pg-picked-line)}
