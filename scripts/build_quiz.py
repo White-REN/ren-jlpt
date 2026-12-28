@@ -929,7 +929,6 @@ body.card-open #card{display:block}
     document.body.classList.toggle('layout-double', dbl);
     layoutBtn.textContent = dbl ? '单页' : '双页';
     layoutBtn.title = dbl ? '当前双页显示（相邻两题并排 / 読解左文右题），点击切换为单页' : '当前单页显示，点击切换为双页';
-    layoutBtn.classList.toggle('on', dbl);
     if(save){ try{ localStorage.setItem(LAYOUT_KEY, mode); }catch(e){} }
     // 双页模式更宽，窄屏放不下答题卡：进入双页时自动收起（仍可手动点「答题卡」浮层打开）
     if(dbl && window.innerWidth < 1792) setCardOpen(false);
