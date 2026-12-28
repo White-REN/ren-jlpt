@@ -511,6 +511,17 @@ audio{height:38px}
 #result button.red{background:#e60012;border-color:#e60012;color:#fff}
 #result button:hover{opacity:.9}
 
+/* ===== 单页 / 双页（两栏）显示 ===== */
+body.layout-double #main{max-width:1340px}
+body.layout-double .tabpage.show{column-count:2;column-gap:22px}
+body.layout-double .tabpage.show .xq{break-inside:avoid}
+body.layout-double .tabpage.show .xgh{break-inside:avoid}
+body.layout-double #sec-reading .xq{break-inside:auto}
+@media (max-width:1000px){
+  body.layout-double #main{max-width:900px}
+  body.layout-double .tabpage.show{column-count:1}
+}
+
 /* ===== 答题卡（右侧快速切题；浮在右侧，不影响正文居中） ===== */
 #card{position:fixed;right:14px;top:118px;width:212px;max-height:calc(100vh - 134px);overflow:auto;
   background:var(--pg-card);color:var(--pg-text);border:1px solid var(--pg-card-line);border-radius:18px;
@@ -551,6 +562,7 @@ body.card-open #card{display:block}
   <span class="sp"></span>
   <span id="clock">--:--</span>
   <button id="cardBtn" title="显示 / 隐藏答题卡（快速跳题）">答题卡</button>
+  <button id="layoutBtn" title="切换单页 / 双页显示">双页</button>
   <button id="themeBtn" title="切换深浅色">深色</button>
   <button id="startBtn">开始计时</button>
   <button id="submitBtn">交卷</button>
@@ -812,9 +824,30 @@ body.card-open #card{display:block}
     if(id) jumpTo(id);
   };
 
+  // ---------- 单页 / 双页切换 ----------
+  var LAYOUT_KEY = 'runjp-quiz-layout';
+  var layoutBtn = document.getElementById('layoutBtn');
+  function setLayout(mode, save){
+    var dbl = mode === 'double';
+    document.body.classList.toggle('layout-double', dbl);
+    layoutBtn.textContent = dbl ? '单页' : '双页';
+    layoutBtn.title = dbl ? '当前双页显示，点击切换为单页' : '当前单页显示，点击切换为双页';
+    layoutBtn.classList.toggle('on', dbl);
+    if(save){ try{ localStorage.setItem(LAYOUT_KEY, mode); }catch(e){} }
+    // 双页模式更宽，窄屏放不下答题卡：进入双页时自动收起（仍可手动点「答题卡」浮层打开）
+    if(dbl && window.innerWidth < 1792) setCardOpen(false);
+    setTimeout(spy, 80);
+  }
+  layoutBtn.onclick = function(){
+    setLayout(document.body.classList.contains('layout-double') ? 'single' : 'double', true);
+  };
+  var savedLayout = 'single';
+  try{ savedLayout = localStorage.getItem(LAYOUT_KEY) || 'single'; }catch(e){}
+  setLayout(savedLayout, false);
+
   buildCard();
   updateStat();
-  setCardOpen(window.innerWidth >= 1360);
+  setCardOpen(window.innerWidth >= (document.body.classList.contains('layout-double') ? 1792 : 1360));
 
   // ---------- 标签页 ----------
   var curTab = 1;
