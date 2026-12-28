@@ -36,6 +36,7 @@ html[data-theme="dark"] .xl .anki-card,html[data-theme="dark"] .xl .anki-card{bo
   --pg-ok-bg:#e9f7ef; --pg-ok:#2e9d5b; --pg-ng-bg:#fdecec; --pg-ng:#e24b4a;
   --pg-blank:#fff3c4; --pg-chip:#1d1d1f;
   --pg-modal-bg:#ffffff; --pg-modal-line:#eeeeee;
+  --pg-sb:#c6cad2; --pg-sb-hover:#e60012;
 }
 html[data-theme="dark"]{
   --pg-bg:#16171a; --pg-text:#e9eaee; --pg-card:#202228; --pg-card-line:rgba(255,255,255,.10);
@@ -44,6 +45,23 @@ html[data-theme="dark"]{
   --pg-ok-bg:#1f3328; --pg-ok:#57c98a; --pg-ng-bg:#3a2326; --pg-ng:#ff7b7b;
   --pg-blank:#4a3f14; --pg-chip:#3a3d45;
   --pg-modal-bg:#202228; --pg-modal-line:#343842;
+  --pg-sb:#4b505d; --pg-sb-hover:#ff4d5a;
+}
+
+/* ===== 滚动条：细、圆角、无箭头，悬停变主题红 ===== */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--pg-sb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--pg-sb-hover);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:active{background:var(--pg-sb-hover);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-corner{background:transparent}
+/* 阅读/問題9 左侧文章栏、答题卡、记录表用稍细一点的滚动条 */
+.pmode::-webkit-scrollbar,
+.xs.xg>.gwrap:first-child:nth-last-child(2)::-webkit-scrollbar,
+#card::-webkit-scrollbar{width:8px;height:8px}
+@supports not selector(::-webkit-scrollbar){
+  *{scrollbar-width:thin;scrollbar-color:var(--pg-sb) transparent}
 }
 
 /* ===== 覆盖：考试模式 ===== */

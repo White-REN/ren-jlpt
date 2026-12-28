@@ -14,6 +14,7 @@
   --ok:#1d7a46; --ok-bg:#e6f4ec; --warn:#9a5b00; --warn-bg:#fff2d9;
   --track:#e6e8ec;
   --c-vocab:#e60012; --c-reading:#e08a1e; --c-listening:#2f7fe0;
+  --sb:#c6cad2; --sb-hover:#e60012;
 }
 html[data-theme="dark"]{
   --red:#ff3b47; --red-soft:#3a2326;
@@ -23,8 +24,21 @@ html[data-theme="dark"]{
   --ok:#63d18d; --ok-bg:#1f3328; --warn:#ffc266; --warn-bg:#3d3220;
   --track:#2e323a;
   --c-vocab:#ff3b47; --c-reading:#ffb454; --c-listening:#6aa9ff;
+  --sb:#4b505d; --sb-hover:#ff4d5a;
 }
 *{box-sizing:border-box}
+/* 滚动条：与考卷页同一套风格（细、圆角、无箭头，悬停变红） */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:active{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-corner{background:transparent}
+.tblwrap::-webkit-scrollbar{width:8px;height:8px}
+@supports not selector(::-webkit-scrollbar){
+  *{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+}
 html,body{margin:0;padding:0}
 body{
   background:var(--bg); color:var(--text);

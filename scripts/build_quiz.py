@@ -279,6 +279,18 @@ html[data-theme="dark"]{
   --shadow:0 10px 30px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
+/* 滚动条：与考卷页同一套风格（细、圆角、无箭头，悬停变红） */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:active{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-corner{background:transparent}
+.tblwrap::-webkit-scrollbar{width:8px;height:8px}
+@supports not selector(::-webkit-scrollbar){
+  *{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+}
 html,body{margin:0;padding:0}
 body{
   background:var(--bg); color:var(--text);
@@ -387,6 +399,7 @@ __DARK_CSS__
   --pg-ok-bg:#e9f7ef; --pg-ok:#2e9d5b; --pg-ng-bg:#fdecec; --pg-ng:#e24b4a;
   --pg-blank:#fff3c4; --pg-chip:#1d1d1f;
   --pg-modal-bg:#ffffff; --pg-modal-line:#eeeeee;
+  --pg-sb:#c6cad2; --pg-sb-hover:#e60012;
 }
 html[data-theme="dark"]{
   --pg-bg:#16171a; --pg-text:#e9eaee; --pg-card:#202228; --pg-card-line:rgba(255,255,255,.10);
@@ -395,6 +408,23 @@ html[data-theme="dark"]{
   --pg-ok-bg:#1f3328; --pg-ok:#57c98a; --pg-ng-bg:#3a2326; --pg-ng:#ff7b7b;
   --pg-blank:#4a3f14; --pg-chip:#3a3d45;
   --pg-modal-bg:#202228; --pg-modal-line:#343842;
+  --pg-sb:#4b505d; --pg-sb-hover:#ff4d5a;
+}
+
+/* ===== 滚动条：细、圆角、无箭头，悬停变主题红 ===== */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--pg-sb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--pg-sb-hover);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:active{background:var(--pg-sb-hover);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-corner{background:transparent}
+/* 阅读/問題9 左侧文章栏、答题卡、记录表用稍细一点的滚动条 */
+.pmode::-webkit-scrollbar,
+.xs.xg>.gwrap:first-child:nth-last-child(2)::-webkit-scrollbar,
+#card::-webkit-scrollbar{width:8px;height:8px}
+@supports not selector(::-webkit-scrollbar){
+  *{scrollbar-width:thin;scrollbar-color:var(--pg-sb) transparent}
 }
 
 /* ===== 覆盖：考试模式 ===== */
@@ -1236,6 +1266,7 @@ HISTORY_TEMPLATE = r'''<!DOCTYPE html>
   --ok:#1d7a46; --ok-bg:#e6f4ec; --warn:#9a5b00; --warn-bg:#fff2d9;
   --track:#e6e8ec;
   --c-vocab:#e60012; --c-reading:#e08a1e; --c-listening:#2f7fe0;
+  --sb:#c6cad2; --sb-hover:#e60012;
 }
 html[data-theme="dark"]{
   --red:#ff3b47; --red-soft:#3a2326;
@@ -1245,8 +1276,21 @@ html[data-theme="dark"]{
   --ok:#63d18d; --ok-bg:#1f3328; --warn:#ffc266; --warn-bg:#3d3220;
   --track:#2e323a;
   --c-vocab:#ff3b47; --c-reading:#ffb454; --c-listening:#6aa9ff;
+  --sb:#4b505d; --sb-hover:#ff4d5a;
 }
 *{box-sizing:border-box}
+/* 滚动条：与考卷页同一套风格（细、圆角、无箭头，悬停变红） */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:active{background:var(--sb-hover);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-corner{background:transparent}
+.tblwrap::-webkit-scrollbar{width:8px;height:8px}
+@supports not selector(::-webkit-scrollbar){
+  *{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+}
 html,body{margin:0;padding:0}
 body{
   background:var(--bg); color:var(--text);
