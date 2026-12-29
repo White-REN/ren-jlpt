@@ -87,7 +87,8 @@ body>header, body>nav, footer, .mainnav{display:none!important}
 #n2bar .lnk{color:#b8b8be;text-decoration:none;font-size:12px;white-space:nowrap}
 #n2bar .lnk:hover{color:#fff}
 #n2bar button{background:#2c2c2e;color:#fff;border:1px solid #3a3a3c;border-radius:999px;
-  padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,opacity .18s ease}
 #n2bar button:hover{border-color:#e60012}
 #n2bar button.on{background:#e60012;border-color:#e60012}
 #n2bar button:disabled{opacity:.45;cursor:default}
@@ -100,9 +101,12 @@ body>header, body>nav, footer, .mainnav{display:none!important}
   background:#2c2c2e;border-radius:10px;padding:4px 10px}
 
 /* 题目区 */
-#main{max-width:900px;margin:0 auto;padding:0 14px 80px}
+#main{max-width:900px;margin:0 auto;padding:0 14px 80px;animation:pageIn .32s cubic-bezier(.22,.8,.28,1) both}
 .tabpage{display:none}
 .tabpage.show{display:block}
+.tabpage.page-enter{animation:secIn .26s cubic-bezier(.22,.8,.28,1) both}
+@keyframes pageIn{from{opacity:0}to{opacity:1}}
+@keyframes secIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 .xq{background:var(--pg-card);color:var(--pg-text);border-radius:18px;padding:20px 24px;margin:18px 0;
   box-shadow:var(--pg-shadow);border:1px solid var(--pg-card-line)}
 .xq h3{font-size:15px;margin:0 0 8px;color:var(--pg-muted)}
@@ -155,11 +159,15 @@ html[data-theme="dark"] .xq .xv,html[data-theme="dark"] .xq .xg{background:trans
 audio{height:38px}
 
 /* 结果面板 */
-#result{display:none;position:fixed;inset:0;background:rgba(20,20,24,.55);z-index:10000;
-  align-items:flex-start;justify-content:center;padding:60px 16px;overflow:auto}
-#result.show{display:flex}
+#result{display:flex;position:fixed;inset:0;background:rgba(20,20,24,.55);z-index:10000;
+  align-items:flex-start;justify-content:center;padding:60px 16px;overflow:auto;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .22s}
+#result.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease,visibility 0s linear 0s}
 #result .card{background:var(--pg-modal-bg);color:var(--pg-text);border-radius:22px;max-width:560px;width:100%;padding:26px 28px;
-  box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+  box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+  transform:translateY(16px) scale(.97);opacity:.55;
+  transition:transform .26s cubic-bezier(.22,.8,.28,1),opacity .2s ease}
+#result.show .card{transform:none;opacity:1}
 #result h2{margin:0 0 4px;font-size:22px;color:var(--pg-text)}
 #result .sub{color:var(--pg-dim);font-size:13px;margin-bottom:14px}
 #result table{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0}
@@ -182,11 +190,15 @@ audio{height:38px}
 #result button:hover{opacity:.9}
 
 /* 交卷 / 暂存 选择弹窗 */
-#actionModal{display:none;position:fixed;inset:0;background:rgba(20,20,24,.55);z-index:10001;
-  align-items:flex-start;justify-content:center;padding:60px 16px;overflow:auto}
-#actionModal.show{display:flex}
+#actionModal{display:flex;position:fixed;inset:0;background:rgba(20,20,24,.55);z-index:10001;
+  align-items:flex-start;justify-content:center;padding:60px 16px;overflow:auto;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .22s}
+#actionModal.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease,visibility 0s linear 0s}
 #actionModal .card{background:var(--pg-modal-bg);color:var(--pg-text);border-radius:22px;max-width:520px;width:100%;padding:26px 28px;
-  box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+  box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+  transform:translateY(16px) scale(.97);opacity:.55;
+  transition:transform .26s cubic-bezier(.22,.8,.28,1),opacity .2s ease}
+#actionModal.show .card{transform:none;opacity:1}
 #actionModal h2{margin:0 0 6px;font-size:22px;color:var(--pg-text)}
 #actionModal .sub{color:var(--pg-dim);font-size:13px;margin-bottom:6px;line-height:1.8}
 #actionModal .tip{font-size:12px;color:var(--pg-dim);line-height:1.8;margin-top:14px}
@@ -293,9 +305,12 @@ body.layout-double #sec-reading .xs.xr>.rwrap>.optgrp{grid-column:2;min-width:0}
 /* ===== 答题卡（右侧快速切题；浮在右侧，不影响正文居中） ===== */
 #card{position:fixed;right:14px;top:118px;width:212px;max-height:calc(100vh - 134px);overflow:auto;
   background:var(--pg-card);color:var(--pg-text);border:1px solid var(--pg-card-line);border-radius:18px;
-  box-shadow:var(--pg-shadow);padding:12px 12px 10px;z-index:9000;display:none;
-  font-family:"PingFang SC","Microsoft YaHei",sans-serif}
-body.card-open #card{display:block}
+  box-shadow:var(--pg-shadow);padding:12px 12px 10px;z-index:9000;display:block;
+  font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateX(14px);
+  transition:opacity .18s ease,transform .24s cubic-bezier(.22,.8,.28,1),visibility 0s linear .24s}
+body.card-open #card{opacity:1;visibility:visible;pointer-events:auto;transform:none;
+  transition:opacity .18s ease,transform .24s cubic-bezier(.22,.8,.28,1),visibility 0s linear 0s}
 .qc-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:8px}
 .qc-title{font-weight:800;font-size:14px}
 .qc-prog{font-size:11.5px;color:var(--pg-muted);font-variant-numeric:tabular-nums}
@@ -305,7 +320,8 @@ body.card-open #card{display:block}
 .qc-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 .qj{appearance:none;border:1.5px solid var(--pg-line);background:var(--pg-opt-bg);color:var(--pg-text);
   border-radius:8px;font:inherit;font-size:11.5px;font-weight:700;height:26px;padding:0;cursor:pointer;
-  font-variant-numeric:tabular-nums;line-height:1}
+  font-variant-numeric:tabular-nums;line-height:1;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 .qj:hover{border-color:var(--pg-picked-line)}
 .qj.ans{background:var(--pg-picked-line);border-color:var(--pg-picked-line);color:#fff}
 .qj.cur{box-shadow:0 0 0 2px var(--pg-card),0 0 0 4px var(--pg-picked-line)}
@@ -328,12 +344,16 @@ body.review-on #n2bar #wrongBtn{display:inline-block}
   color:var(--pg-text);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;line-height:1;cursor:pointer;font-family:inherit}
 .rv-an-btn:hover{border-color:var(--pg-picked-line);color:var(--pg-picked-line)}
 /* 交卷后「看解析」弹层：iframe 里用原站样式独立渲染题目 + 答案与解析 */
-#anModal{display:none;position:fixed;inset:0;z-index:10005;background:rgba(15,17,22,.6);
-  align-items:flex-start;justify-content:center;padding:30px 14px}
-#anModal.show{display:flex}
+#anModal{display:flex;position:fixed;inset:0;z-index:10005;background:rgba(15,17,22,.6);
+  align-items:flex-start;justify-content:center;padding:30px 14px;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .24s}
+#anModal.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease,visibility 0s linear 0s}
 #anModal .an-card{background:var(--pg-bg);border-radius:18px;max-width:920px;width:100%;
   height:min(900px, calc(100vh - 60px));max-height:calc(100vh - 60px);
-  box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}
+  box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;
+  transform:translateY(14px) scale(.985);opacity:.5;
+  transition:transform .28s cubic-bezier(.22,.8,.28,1),opacity .22s ease}
+#anModal.show .an-card{transform:none;opacity:1}
 #anModal .an-head{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 18px;border-bottom:1px solid var(--pg-modal-line);flex:none}
 #anModal .an-title{flex:1;font-size:14px;font-weight:800;color:var(--pg-text)}
 #anModal #anClose{flex:none;border:1px solid var(--pg-line);background:var(--pg-opt-bg);color:var(--pg-text);
@@ -357,11 +377,21 @@ body.only-wrong .xq.rv-ok{display:none!important}
   #card{width:200px;top:104px;max-height:calc(100vh - 120px)}
 }
 /* 窄屏双页（并排放不下答题卡）：答题卡改为带遮罩的抽屉浮层，跳题 / 点遮罩 / Esc 后自动收起 */
-#cardMask{display:none;position:fixed;inset:0;z-index:8990;background:rgba(15,17,22,.45);
-  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-body.card-drawer #cardMask{display:block}
+#cardMask{display:block;position:fixed;inset:0;z-index:8990;background:rgba(15,17,22,.45);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s}
+body.card-drawer #cardMask{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease,visibility 0s linear 0s}
 body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var(--bar-h) - 26px);
   box-shadow:0 18px 50px rgba(0,0,0,.32)}
+
+/* ===== 动效：布局切换淡入、按压反馈、减少动态效果 ===== */
+@keyframes layoutSwap{from{opacity:.45}to{opacity:1}}
+#main.layout-swap{animation:layoutSwap .2s ease both}
+#result button:active,#actionModal button:active,#anModal #anClose:active,#anModal #anPlay:active,#submitBtn:active,#resetBtn:active,#startBtn:active,#cardBtn:active,#layoutBtn:active{transform:scale(.97)}
+#result button,#actionModal button,#anModal #anClose,#anModal #anPlay{transition:opacity .15s ease,transform .1s ease,background-color .15s ease,border-color .15s ease,color .15s ease}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important}
+}
 </style>
 </head>
 <body>
@@ -1230,16 +1260,24 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
     }
   }
   var spyUntil = 0;
+  var REDUCE_MOTION = false;
+  try{ REDUCE_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+  function replayAnim(el, cls){
+    if(!el || REDUCE_MOTION) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  }
   function jumpTo(qid){
     var g = groups.find(function(x){ return x.id===qid; });
     if(!g) return;
     // 「只看错题」下点到了被隐藏的答对题：先恢复显示全部再跳
     if(document.body.classList.contains('only-wrong') && reviewSnap && reviewStateOf(g, reviewSnap.answers || {}).ok) setOnlyWrong(false);
-    spyUntil = Date.now() + 1000;
-    var tab = SECTIONS[g.sec].tab;
-    if(tab !== curTab) showTab(tab);
+    spyUntil = Date.now() + 1200;
+    var tab = SECTIONS[g.sec].tab, switched = tab !== curTab;
+    if(switched) showTab(tab);
     var t = targetOf(g);
-    try{ t.scrollIntoView({block:'start'}); }catch(e){ t.scrollIntoView(); }
+    // 同一科内跳题平滑滚动；跨科切换时直接落到目标题，避免从上一科记住的位置长距离滚过去
+    try{ t.scrollIntoView({block:'start', behavior: (!REDUCE_MOTION && !switched) ? 'smooth' : 'auto'}); }
+    catch(e){ try{ t.scrollIntoView({block:'start'}); }catch(e2){ t.scrollIntoView(); } }
     setCurrent(qid);
     if(document.body.classList.contains('card-drawer')) setCardOpen(false);
   }
@@ -1347,6 +1385,7 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
   layoutBtn.onclick = function(){
     var anchor = visibleAnchor();
     setLayout(document.body.classList.contains('layout-double') ? 'single' : 'double', true);
+    replayAnim(document.getElementById('main'), 'layout-swap');
     // 布局变了页面高度也变了：把刚才在看的那道题滚回视野顶部，别让位置漂到别的题
     if(anchor){
       spyUntil = Date.now() + 900;
@@ -1363,15 +1402,24 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
   setCardOpen(window.innerWidth >= (document.body.classList.contains('layout-double') ? 1792 : 1360));
 
   // ---------- 标签页 ----------
-  var curTab = 1;
+  var curTab = 1, tabScroll = {1:0, 2:0}, tabReady = false;
   function showTab(n){
+    if(tabReady && n === curTab){ updateClock(); return; }
+    if(tabReady) tabScroll[curTab] = window.scrollY;
     curTab = n;
-    document.getElementById('page1').classList.toggle('show', n===1);
-    document.getElementById('page2').classList.toggle('show', n===2);
+    var p1 = document.getElementById('page1'), p2 = document.getElementById('page2');
+    p1.classList.toggle('show', n===1);
+    p2.classList.toggle('show', n===2);
     document.getElementById('tab1').classList.toggle('on', n===1);
     document.getElementById('tab2').classList.toggle('on', n===2);
     updateClock();
-    if(n===2) window.scrollTo(0,0);
+    if(tabReady){
+      window.scrollTo(0, tabScroll[n] || 0);
+      replayAnim(n===1 ? p1 : p2, 'page-enter');
+    } else {
+      window.scrollTo(0, 0);
+    }
+    tabReady = true;
     setTimeout(spy, 60);
   }
   document.getElementById('tab1').onclick = function(){ showTab(1); };
@@ -1477,6 +1525,7 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
     setCurrent(null);
     updateStat();
     showTab(1);
+    tabScroll[1] = 0; tabScroll[2] = 0;
     updateClock();
     window.scrollTo(0,0);
   };
