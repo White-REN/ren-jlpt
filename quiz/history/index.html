@@ -148,6 +148,18 @@ tr.rec.sel td .cont{background:#fff;color:var(--red);border-color:#fff}
 .cnt{color:var(--red);font-variant-numeric:tabular-nums}
 .meta-t{font-size:12.5px;color:var(--muted);margin-left:8px}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-height:1.8}
+
+/* ===== 题型正确率（薄弱项） ===== */
+.tstats{display:flex;flex-direction:column;gap:8px}
+.tst-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:2px}
+.tst-row{display:grid;grid-template-columns:minmax(150px,1.5fr) 58px 1fr 92px;gap:10px;align-items:center;font-size:12.5px}
+.tst-name{font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tst-sec{font-size:11px;color:var(--muted);font-weight:500}
+.tst-bar{height:8px;border-radius:999px;background:var(--track);overflow:hidden}
+.tst-bar i{display:block;height:100%;border-radius:999px}
+.tst-num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.tst-num b{color:var(--text);font-weight:700}
+@media (max-width:560px){.tst-row{grid-template-columns:1fr 58px 1fr}.tst-sec{display:none}}
 </style>
 </head>
 <body>
@@ -207,6 +219,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       <h3 class="detail-h"><span>错题索引 <small id="detailTitle"></small></span><button type="button" id="goPaper" title="打开这套卷子并标出这次的对错（含纠错）">前往试卷（含纠错）→</button></h3>
       <div class="panel-sub" id="detailMeta"></div>
       <div id="wrongList"></div>
+    </div>
+
+    <div class="panel" id="typePanel">
+      <h3>题型正确率 <small>全部完整记录 · 正确率最低的排最前</small></h3>
+      <div id="typeStats"></div>
     </div>
 
     <div class="panel">
@@ -739,6 +756,47 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
     $('aggWrong').innerHTML = html;
   }
 
+  // ---------- 题型正确率（薄弱项）：全部完整记录按题型累计 ----------
+  function renderTypeStats(){
+    var box = $('typeStats');
+    if(!box) return;
+    var recs = records.filter(function(r){ return r.complete && r.items; });
+    if(!recs.length){
+      box.innerHTML = '<div class="hint">还没有「完整做完」且带题目明细的记录。完整交卷后这里会按题型（例如「問題1 · 読み方」）统计正确率，正确率最低的就是薄弱项。</div>';
+      return;
+    }
+    var map = {};
+    recs.forEach(function(r){
+      r.items.forEach(function(it){
+        var id = it[0], correct = it[1], label = it[2] || id;
+        var sec = String(id).split('-')[0];
+        var head = headOf(label) || label;
+        var key = sec + '|' + head;
+        var st = map[key] || (map[key] = {sec:sec, head:head, seen:0, right:0});
+        st.seen++;
+        if(r.answers[id] === correct) st.right++;
+      });
+    });
+    var list = Object.keys(map).map(function(k){ return map[k]; });
+    list.forEach(function(st){ st.acc = st.seen ? st.right / st.seen : 0; });
+    list.sort(function(a,b){ return a.acc - b.acc || b.seen - a.seen; });
+    var weak = list.slice(0,3).filter(function(st){ return st.acc < 1; });
+    var top = weak.length ? '<div class="tst-top"><span class="chips-k" style="font-size:11px;color:var(--muted)">最薄弱</span>' +
+      weak.map(function(st){ return '<span class="pill warn">'+esc(st.head)+' '+Math.round(st.acc*100)+'%</span>'; }).join('') + '</div>' : '';
+    function secColor(sec){ return sec==='vocab' ? 'var(--c-vocab)' : (sec==='reading' ? 'var(--c-reading)' : 'var(--c-listening)'); }
+    var rows = list.map(function(st){
+      var pct = Math.round(st.acc*100);
+      var barCol = st.acc < 0.6 ? 'var(--red)' : secColor(st.sec);
+      return '<div class="tst-row">' +
+        '<span class="tst-name" title="'+esc(st.head)+'">'+esc(st.head)+'</span>' +
+        '<span class="tst-sec">'+esc(SEC_LABEL[st.sec]||st.sec)+'</span>' +
+        '<span class="tst-bar"><i style="width:'+pct+'%;background:'+barCol+'"></i></span>' +
+        '<span class="tst-num"><b>'+pct+'%</b> '+st.right+'/'+st.seen+'</span></div>';
+    }).join('');
+    box.innerHTML = top + '<div class="tstats">' + rows + '</div>' +
+      '<div class="hint">统计范围：'+recs.length+' 次完整做完的记录；正确率 = 答对 / 出现次数（同题型跨卷累计）。正确率低于 60% 标红并排在前面 = 最该补的题型。</div>';
+  }
+
   function renderSelected(){
     var rec = findRec(selectedKey);
     if(!rec) return;
@@ -771,6 +829,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
     renderTable();
     renderSelected();
     renderAgg();
+    renderTypeStats();
   }
 
   // ---------- 交互 ----------

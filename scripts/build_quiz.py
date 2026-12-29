@@ -586,6 +586,9 @@ audio{height:38px}
   padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
 #fullListen .fl-skip:hover{border-color:#e60012;color:#e60012}
 #fullListen .fl-skip:disabled{opacity:.4;cursor:default}
+#fullListen .fl-rate{flex:none;background:var(--pg-opt-bg);color:var(--pg-text);border:1px solid var(--pg-line);border-radius:999px;
+  padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:50px}
+#fullListen .fl-rate:hover{border-color:#e60012;color:#e60012}
 #fullListen .fl-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 #fullListen .fl-now{font-size:13.5px;font-weight:700;color:var(--pg-text)}
 #fullListen .fl-gap{margin-left:auto;font-size:12px;color:var(--pg-muted);display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
@@ -594,6 +597,7 @@ audio{height:38px}
 
 /* 聴解单题音频：自定义紧凑播放条（替换原生白色 audio） */
 #sec-listening article.xq audio.qa-native{display:none}
+#sec-listening .audio-label{display:none!important}
 .qa-bar{display:flex;align-items:center;gap:8px;width:100%;max-width:360px;margin:4px auto 0;
   background:var(--pg-opt-bg);border:1px solid var(--pg-line);border-radius:999px;padding:5px 12px 5px 6px}
 .qa-play{width:28px;height:28px;border-radius:50%;border:0;background:#e60012;color:#fff;display:grid;place-items:center;
@@ -703,6 +707,10 @@ body.review-on #n2bar #wrongBtn{display:inline-block}
 #anModal #anClose{flex:none;border:1px solid var(--pg-line);background:var(--pg-opt-bg);color:var(--pg-text);
   border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
 #anModal #anClose:hover{border-color:var(--pg-picked-line);color:var(--pg-picked-line)}
+#anModal #anPlay{flex:none;border:1px solid var(--pg-line);background:var(--pg-opt-bg);color:var(--pg-text);
+  border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+#anModal #anPlay:hover{border-color:var(--pg-picked-line);color:var(--pg-picked-line)}
+#anModal #anPlay[hidden]{display:none}
 #anFrame{width:100%;flex:1 1 auto;min-height:0;border:0;display:block;background:transparent}
 .qc-keys{font-size:10.5px;color:var(--pg-dim);line-height:1.5;margin-top:7px;text-align:center}
 .rv-tag.ok{background:var(--pg-ok-bg);color:var(--pg-ok)}
@@ -763,6 +771,7 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
           <span class="fl-time" id="flDur">00:00</span>
           <button type="button" id="flPrev" class="fl-skip" title="上一段">← 上一段</button>
           <button type="button" id="flNext" class="fl-skip" title="下一段">下一段 →</button>
+          <button type="button" id="flRate" class="fl-rate" title="播放速度（点击切换 0.75× / 1.0× / 1.25× / 1.5×）">1.0×</button>
         </div>
         <div class="fl-foot">
           <span class="fl-now" id="flNow"></span>
@@ -811,7 +820,7 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
 </div></div>
 
 <div id="anModal"><div class="an-card">
-  <div class="an-head"><span class="an-title" id="anTitle">答案与解析</span><button type="button" id="anClose">关闭 ✕</button></div>
+  <div class="an-head"><span class="an-title" id="anTitle">答案与解析</span><button type="button" id="anPlay" hidden>▶ 重听本题</button><button type="button" id="anClose">关闭 ✕</button></div>
   <iframe id="anFrame" title="答案与解析"></iframe>
 </div></div>
 
@@ -1779,6 +1788,11 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
   var anFrame = document.getElementById('anFrame');
   var anTitleEl = document.getElementById('anTitle');
   var anPending = '';
+  var anPlayBtn = document.getElementById('anPlay'), anAudioSrc = '';
+  function stopAnAudio(){
+    if(anAudio){ try{ anAudio.pause(); }catch(e){} anAudio = null; }
+    if(anPlayBtn) anPlayBtn.textContent = '▶ 重听本题';
+  }
   // 弹层内的附加样式：统一原站三套配色（词汇 .xv / 阅读 .xr / 听力 .xl）为当前主题的中性色 + 主红；译文不再模糊
   var AN_EXTRA = '\nhtml,body{background:var(--an-bg)!important;margin:0}' +
     '\nbody{padding:14px 16px 20px}' +
@@ -1817,7 +1831,7 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
     'if(nx&&nx.classList&&nx.classList.contains("s-zh")){nx.parentNode.removeChild(nx);return;}' +
     'var d=document.createElement("span");d.className="s-zh";d.textContent=zh;t.parentNode.insertBefore(d,t.nextSibling);}' +
     '});})();<\/script>';
-  function closeAn(){ if(anModal) anModal.classList.remove('show'); }
+  function closeAn(){ if(anModal) anModal.classList.remove('show'); stopAnAudio(); }
   function paintAn(){
     if(!AN_READY || !anFrame) return;
     var d = null;
@@ -1839,6 +1853,18 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
     var html = id && ORIG[id];
     if(!html){ alert('这道题没有解析数据。'); return; }
     anPending = html;
+    // 听力题：把本题的单题音频挂到弹层「重听本题」按钮
+    stopAnAudio();
+    var aSrc = '';
+    if(g.sec === 'listening' && g.qEl){
+      var qa = g.qEl.querySelector('audio');
+      if(qa) aSrc = qa.getAttribute('src') || qa.src || '';
+    }
+    anAudioSrc = aSrc;
+    if(anPlayBtn){
+      if(aSrc){ anPlayBtn.hidden = false; anPlayBtn.textContent = '▶ 重听本题'; }
+      else { anPlayBtn.hidden = true; }
+    }
     var ttl = (g.label || '题目').replace(/\s*·\s*第\d+題$/, '');
     if(anTitleEl) anTitleEl.textContent = (ttl || '题目') + ' · 答案与解析';
     anModal.classList.add('show');
@@ -1851,6 +1877,19 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
       paintAn();
     }
   }
+  if(anPlayBtn) anPlayBtn.onclick = function(){
+    if(!anAudioSrc) return;
+    if(anAudio && !anAudio.paused){ try{ anAudio.pause(); }catch(e){} return; }
+    if(!anAudio){
+      anAudio = new Audio(anAudioSrc);
+      try{ anAudio.playbackRate = playRate; }catch(e){}
+      anAudio.addEventListener('pause', function(){ if(anPlayBtn) anPlayBtn.textContent = '▶ 重听本题'; });
+      anAudio.addEventListener('ended', function(){ if(anPlayBtn) anPlayBtn.textContent = '▶ 重听本题'; });
+    }
+    pauseOtherAudios(null);
+    try{ var ap = anAudio.play(); if(ap && ap.catch) ap.catch(function(){}); }catch(e){}
+    anPlayBtn.textContent = '⏸ 暂停';
+  };
   if(anModal){
     anModal.addEventListener('click', function(ev){ if(ev.target === anModal) closeAn(); });
     document.getElementById('anClose').onclick = closeAn;
@@ -1918,10 +1957,29 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
 
   // ---------- 音频播放条公共：互斥播放（同一时间只响一个） ----------
   var qAudios = [];
+  // 播放倍速：完整听力 / 单题播放条 / 看解析弹层重听 共用（点完整听力条的倍速按钮切换）
+  var RATE_KEY = 'runjp-play-rate', PLAY_RATES = [0.75, 1, 1.25, 1.5], playRate = 1, anAudio = null;
+  try{ var _pr = parseFloat(localStorage.getItem(RATE_KEY)); if(_pr && PLAY_RATES.indexOf(_pr) >= 0) playRate = _pr; }catch(e){}
+  function rateLabel(r){ return (r === 1 ? '1.0' : String(r)) + '×'; }
+  function applyRate(){
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-listening audio'), function(a){
+      try{ a.defaultPlaybackRate = playRate; a.playbackRate = playRate; }catch(e){}
+    });
+    try{ if(anAudio){ anAudio.playbackRate = playRate; } }catch(e){}
+    var b = document.getElementById('flRate');
+    if(b) b.textContent = rateLabel(playRate);
+  }
+  function cycleRate(){
+    var i = PLAY_RATES.indexOf(playRate);
+    playRate = PLAY_RATES[(i < 0 ? 1 : i + 1) % PLAY_RATES.length];
+    try{ localStorage.setItem(RATE_KEY, String(playRate)); }catch(e){}
+    applyRate();
+  }
   function pauseOtherAudios(except){
     qAudios.forEach(function(a){ if(a !== except && !a.paused){ try{ a.pause(); }catch(e){} } });
     var fa = document.getElementById('flAudio');
     if(fa && fa !== except && !fa.paused){ try{ fa.pause(); }catch(e){} }
+    if(anAudio && anAudio !== except && !anAudio.paused){ try{ anAudio.pause(); }catch(e){} }
   }
   var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
   var ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
@@ -1966,10 +2024,10 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
         try{ var pr = a.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){}
       }else{ a.pause(); }
     };
-    a.addEventListener('play', function(){ setIcon(true); pauseOtherAudios(a); paint(); });
+    a.addEventListener('play', function(){ try{ a.playbackRate = playRate; }catch(e){} setIcon(true); pauseOtherAudios(a); paint(); });
     a.addEventListener('pause', function(){ setIcon(false); });
     a.addEventListener('ended', function(){ setIcon(false); paint(); });
-    a.addEventListener('loadedmetadata', paint);
+    a.addEventListener('loadedmetadata', function(){ try{ a.playbackRate = playRate; }catch(e){} paint(); });
     a.addEventListener('durationchange', paint);
     a.addEventListener('timeupdate', paint);
     bindSeek(track, a, paint);
@@ -2038,6 +2096,7 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
       stopGap();
       idx = Math.max(0, Math.min(list.length - 1, i));
       au.src = list[idx].src;
+      try{ au.defaultPlaybackRate = playRate; au.playbackRate = playRate; }catch(e){}
       resetProgress();
       render();
       if(play){ pauseOtherAudios(au); try{ var pr = au.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){} }
@@ -2061,6 +2120,7 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
       }
     };
     au.addEventListener('play', function(){
+      try{ au.playbackRate = playRate; }catch(e){}
       setPlayIcon(true);
       pauseOtherAudios(au);
     });
@@ -2076,7 +2136,7 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
       var d = au.duration;
       durEl.textContent = (isFinite(d) && d > 0) ? fmtTime(d) : '--:--';
     }
-    au.addEventListener('loadedmetadata', onMeta);
+    au.addEventListener('loadedmetadata', function(){ try{ au.playbackRate = playRate; }catch(e){} onMeta(); });
     au.addEventListener('durationchange', onMeta);
     au.addEventListener('timeupdate', function(){
       var d = au.duration;
@@ -2092,6 +2152,9 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
     });
     prevB.onclick = function(){ if(!single) load(idx - 1, true); };
     nextB.onclick = function(){ if(!single) load(idx + 1, true); };
+    var rateB = document.getElementById('flRate');
+    if(rateB) rateB.onclick = cycleRate;
+    applyRate();
     load(0, false);
     setPlayIcon(false);
   })();
@@ -2262,6 +2325,18 @@ tr.rec.sel td .cont{background:#fff;color:var(--red);border-color:#fff}
 .cnt{color:var(--red);font-variant-numeric:tabular-nums}
 .meta-t{font-size:12.5px;color:var(--muted);margin-left:8px}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-height:1.8}
+
+/* ===== 题型正确率（薄弱项） ===== */
+.tstats{display:flex;flex-direction:column;gap:8px}
+.tst-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:2px}
+.tst-row{display:grid;grid-template-columns:minmax(150px,1.5fr) 58px 1fr 92px;gap:10px;align-items:center;font-size:12.5px}
+.tst-name{font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tst-sec{font-size:11px;color:var(--muted);font-weight:500}
+.tst-bar{height:8px;border-radius:999px;background:var(--track);overflow:hidden}
+.tst-bar i{display:block;height:100%;border-radius:999px}
+.tst-num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.tst-num b{color:var(--text);font-weight:700}
+@media (max-width:560px){.tst-row{grid-template-columns:1fr 58px 1fr}.tst-sec{display:none}}
 </style>
 </head>
 <body>
@@ -2321,6 +2396,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       <h3 class="detail-h"><span>错题索引 <small id="detailTitle"></small></span><button type="button" id="goPaper" title="打开这套卷子并标出这次的对错（含纠错）">前往试卷（含纠错）→</button></h3>
       <div class="panel-sub" id="detailMeta"></div>
       <div id="wrongList"></div>
+    </div>
+
+    <div class="panel" id="typePanel">
+      <h3>题型正确率 <small>全部完整记录 · 正确率最低的排最前</small></h3>
+      <div id="typeStats"></div>
     </div>
 
     <div class="panel">
@@ -2853,6 +2933,47 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
     $('aggWrong').innerHTML = html;
   }
 
+  // ---------- 题型正确率（薄弱项）：全部完整记录按题型累计 ----------
+  function renderTypeStats(){
+    var box = $('typeStats');
+    if(!box) return;
+    var recs = records.filter(function(r){ return r.complete && r.items; });
+    if(!recs.length){
+      box.innerHTML = '<div class="hint">还没有「完整做完」且带题目明细的记录。完整交卷后这里会按题型（例如「問題1 · 読み方」）统计正确率，正确率最低的就是薄弱项。</div>';
+      return;
+    }
+    var map = {};
+    recs.forEach(function(r){
+      r.items.forEach(function(it){
+        var id = it[0], correct = it[1], label = it[2] || id;
+        var sec = String(id).split('-')[0];
+        var head = headOf(label) || label;
+        var key = sec + '|' + head;
+        var st = map[key] || (map[key] = {sec:sec, head:head, seen:0, right:0});
+        st.seen++;
+        if(r.answers[id] === correct) st.right++;
+      });
+    });
+    var list = Object.keys(map).map(function(k){ return map[k]; });
+    list.forEach(function(st){ st.acc = st.seen ? st.right / st.seen : 0; });
+    list.sort(function(a,b){ return a.acc - b.acc || b.seen - a.seen; });
+    var weak = list.slice(0,3).filter(function(st){ return st.acc < 1; });
+    var top = weak.length ? '<div class="tst-top"><span class="chips-k" style="font-size:11px;color:var(--muted)">最薄弱</span>' +
+      weak.map(function(st){ return '<span class="pill warn">'+esc(st.head)+' '+Math.round(st.acc*100)+'%</span>'; }).join('') + '</div>' : '';
+    function secColor(sec){ return sec==='vocab' ? 'var(--c-vocab)' : (sec==='reading' ? 'var(--c-reading)' : 'var(--c-listening)'); }
+    var rows = list.map(function(st){
+      var pct = Math.round(st.acc*100);
+      var barCol = st.acc < 0.6 ? 'var(--red)' : secColor(st.sec);
+      return '<div class="tst-row">' +
+        '<span class="tst-name" title="'+esc(st.head)+'">'+esc(st.head)+'</span>' +
+        '<span class="tst-sec">'+esc(SEC_LABEL[st.sec]||st.sec)+'</span>' +
+        '<span class="tst-bar"><i style="width:'+pct+'%;background:'+barCol+'"></i></span>' +
+        '<span class="tst-num"><b>'+pct+'%</b> '+st.right+'/'+st.seen+'</span></div>';
+    }).join('');
+    box.innerHTML = top + '<div class="tstats">' + rows + '</div>' +
+      '<div class="hint">统计范围：'+recs.length+' 次完整做完的记录；正确率 = 答对 / 出现次数（同题型跨卷累计）。正确率低于 60% 标红并排在前面 = 最该补的题型。</div>';
+  }
+
   function renderSelected(){
     var rec = findRec(selectedKey);
     if(!rec) return;
@@ -2885,6 +3006,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
     renderTable();
     renderSelected();
     renderAgg();
+    renderTypeStats();
   }
 
   // ---------- 交互 ----------
