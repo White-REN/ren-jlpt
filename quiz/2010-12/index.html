@@ -319,7 +319,24 @@ body.review-on #n2bar #wrongBtn{display:inline-block}
 .rv-wrong.picked::after{background:var(--pg-ng)!important}
 .rv-right.picked .n,.rv-right.picked .num,.rv-right.picked .no{background:var(--pg-ok)!important;color:#fff!important}
 .rv-wrong.picked .n,.rv-wrong.picked .num,.rv-wrong.picked .no{background:var(--pg-ng)!important;color:#fff!important}
-.rv-tag{display:table;margin:10px 0 2px;font-size:12.5px;font-weight:700;line-height:1;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.rv-tag{display:inline-flex;align-items:center;margin:10px 0 2px;font-size:12.5px;font-weight:700;line-height:1;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.rv-an-btn{display:inline-flex;align-items:center;margin:10px 0 2px 8px;border:1px solid var(--pg-line);background:var(--pg-opt-bg);
+  color:var(--pg-text);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;line-height:1;cursor:pointer;font-family:inherit}
+.rv-an-btn:hover{border-color:var(--pg-picked-line);color:var(--pg-picked-line)}
+/* 交卷后「看解析」弹层：iframe 里用原站样式独立渲染题目 + 答案与解析 */
+#anModal{display:none;position:fixed;inset:0;z-index:10005;background:rgba(15,17,22,.6);
+  align-items:flex-start;justify-content:center;padding:30px 14px}
+#anModal.show{display:flex}
+#anModal .an-card{background:var(--pg-modal-bg);border-radius:18px;max-width:920px;width:100%;
+  height:min(900px, calc(100vh - 60px));max-height:calc(100vh - 60px);
+  box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}
+#anModal .an-head{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 18px;border-bottom:1px solid var(--pg-modal-line);flex:none}
+#anModal .an-title{flex:1;font-size:14px;font-weight:800;color:var(--pg-text)}
+#anModal #anClose{flex:none;border:1px solid var(--pg-line);background:var(--pg-opt-bg);color:var(--pg-text);
+  border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+#anModal #anClose:hover{border-color:var(--pg-picked-line);color:var(--pg-picked-line)}
+#anFrame{width:100%;flex:1 1 auto;min-height:0;border:0;display:block;background:transparent}
+.qc-keys{font-size:10.5px;color:var(--pg-dim);line-height:1.5;margin-top:7px;text-align:center}
 .rv-tag.ok{background:var(--pg-ok-bg);color:var(--pg-ok)}
 .rv-tag.bad{background:var(--pg-ng-bg);color:var(--pg-ng)}
 .rv-tag.miss{background:var(--pg-blank);color:var(--pg-muted)}
@@ -1010,6 +1027,7 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
   </div>
   <div class="qc-body" id="qcBody"></div>
   <button class="qc-next" id="qcNext" type="button">跳到下一道未答题</button>
+  <div class="qc-keys">键盘：1–4 选选项 · ←/→ 上一题 / 下一题</div>
 </aside>
 
 <div id="result"><div class="card">
@@ -1036,6 +1054,11 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
   <div class="tip">交卷：按当前作答计分并保存一份到 <code>quiz/history</code>（三科全部作答才计入次数）。<br>暂存：保存当前作答和剩余时间到 <code>quiz/history</code>，不计分、不计次数；之后到「历史记录」页点「继续」接着做。</div>
 </div></div>
 
+<div id="anModal"><div class="an-card">
+  <div class="an-head"><span class="an-title" id="anTitle">答案与解析</span><button type="button" id="anClose">关闭 ✕</button></div>
+  <iframe id="anFrame" title="答案与解析"></iframe>
+</div></div>
+
 <script>
 (function(){
   'use strict';
@@ -1047,6 +1070,23 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
     listening: {label:'聴解', tab:2}
   };
   var TIMER = {1: 105*60, 2: 50*60};
+
+  // ---------- 交卷后「看解析」：清理前先留一份每道题的原始 HTML（题面 + 答案与解析） ----------
+  // 考试页面上照旧把答案/解析/注音从 DOM 里删掉；原稿放在内存 ORIG 里，交卷回看时点「看解析」再放进 iframe 用原站样式显示
+  var ORIG = {}, AN_CSS = '', AN_READY = false;
+  (function captureOriginals(){
+    try{
+      var ss = document.querySelectorAll('style');
+      AN_CSS = (ss[0] ? ss[0].textContent : '') + '\n' + (ss[1] ? ss[1].textContent : '');
+    }catch(e){ AN_CSS = ''; }
+    Array.prototype.forEach.call(document.querySelectorAll('#main article.xq'), function(art){
+      if(!art.id || !art.querySelector('details')) return;
+      var c = art.cloneNode(true);
+      Array.prototype.forEach.call(c.querySelectorAll('script,audio,video,iframe,object,embed,link'), function(n){ n.remove(); });
+      Array.prototype.forEach.call(c.querySelectorAll('details'), function(d){ d.setAttribute('open',''); });
+      ORIG[art.id] = c.outerHTML;
+    });
+  })();
 
   // ---------- 清理残余答案节点 ----------
   ['details','rt','.ansbox','.ansline','.btns','.expbox','.filled','.clue','.opta','.mini',
@@ -1865,9 +1905,10 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
     var wb2 = document.getElementById('wrongBtn2');
     if(wb2){
       var snapAns = (reviewSnap && reviewSnap.answers) || state.answers;
-      var wn = 0;
-      groups.forEach(function(g){ if(!reviewStateOf(g, snapAns).ok) wn++; });
+      var wn = 0, wnBad = 0, wnMiss = 0;
+      groups.forEach(function(g){ var stt = reviewStateOf(g, snapAns); if(!stt.ok){ wn++; if(stt.miss) wnMiss++; else wnBad++; } });
       wb2.textContent = wn ? ('只看错题（' + wn + '）') : '全部答对';
+      wb2.title = wn ? ('错选 ' + wnBad + ' 题 · 未作答 ' + wnMiss + ' 题') : '';
     }
     document.getElementById('rtable').innerHTML = html;
     document.getElementById('result').classList.add('show');
@@ -1887,10 +1928,13 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
       if(g.qEl) g.qEl.classList.remove('rv-ok','rv-bad','rv-miss');
       if(g.tagEl && g.tagEl.parentNode) g.tagEl.parentNode.removeChild(g.tagEl);
       g.tagEl = null;
+      if(g.anBtn && g.anBtn.parentNode) g.anBtn.parentNode.removeChild(g.anBtn);
+      g.anBtn = null;
     });
     document.body.classList.remove('review-on','only-wrong');
     if(wrongBtn){ wrongBtn.textContent = '只看错题'; wrongBtn.classList.remove('on'); }
     Array.prototype.forEach.call(document.querySelectorAll('#qcBody .qj'), function(b){ b.classList.remove('ok','bad','miss'); });
+    closeAn();
   }
   function applyReview(snap){
     clearReviewMarks();
@@ -1912,6 +1956,20 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
                    : ('✗ 你选了 ' + (st.my+1) + (g.correct >= 0 ? ' · 正确答案 ' + (g.correct+1) : '')));
       if(g.el.parentNode) g.el.parentNode.insertBefore(tag, g.el.nextSibling);
       g.tagEl = tag;
+      // 「看解析」按钮：有原始解析的题才有；同一 article 只放一个（文章の文法一篇文章多个空共用一篇解析）
+      if(g.qEl && ORIG[g.qEl.id]){
+        var anBtn = g.qEl.querySelector('.rv-an-btn');
+        if(!anBtn){
+          anBtn = document.createElement('button');
+          anBtn.type = 'button';
+          anBtn.className = 'rv-an-btn';
+          anBtn.textContent = '看解析';
+          anBtn.title = '查看这道题的答案与解析（原题库解析）';
+          anBtn.onclick = (function(grp){ return function(ev){ ev.preventDefault(); ev.stopPropagation(); openAn(grp); }; })(g);
+          if(tag.parentNode) tag.parentNode.insertBefore(anBtn, tag.nextSibling);
+        }
+        g.anBtn = anBtn;
+      }
       var b = document.querySelector('#qcBody .qj[data-qj="'+g.id+'"]');
       if(b) b.classList.add(st.ok ? 'ok' : (st.miss ? 'miss' : 'bad'));
       var qi = qList.indexOf(g.qEl);
@@ -1931,13 +1989,13 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
     clearReviewMarks();
     try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
   }
-  function setOnlyWrong(on){
+  function setOnlyWrong(on, silent){
     if(on){
       if(!reviewSnap) return;
       var ans = reviewSnap.answers || {};
       var first = null;
       for(var i=0;i<groups.length;i++){ if(!reviewStateOf(groups[i], ans).ok){ first = groups[i]; break; } }
-      if(!first){ alert('这张卷子全部答对，没有错题。'); return; }
+      if(!first){ if(!silent) alert('这张卷子全部答对，没有错题。'); return; }
       document.body.classList.add('only-wrong');
       if(wrongBtn){ wrongBtn.classList.add('on'); wrongBtn.textContent = '显示全部'; }
       jumpTo(first.id);
@@ -1945,6 +2003,8 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
     }
     document.body.classList.remove('only-wrong');
     if(wrongBtn){ wrongBtn.classList.remove('on'); wrongBtn.textContent = '只看错题'; }
+    // 去掉地址栏里的 ?wrong=1：刷新后不再强制只看错题
+    try{ if(/[?&]wrong=1(&|$)/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
     setTimeout(spy, 80);
   }
   if(wrongBtn) wrongBtn.onclick = function(){ setOnlyWrong(!document.body.classList.contains('only-wrong')); };
@@ -1957,6 +2017,87 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
     document.getElementById('result').classList.remove('show');
     setOnlyWrong(true);
   };
+
+  // ---------- 交卷后「看解析」：iframe 弹层（用原站 CSS 独立渲染整道题：题面 + 答案与解析） ----------
+  var anModal = document.getElementById('anModal');
+  var anFrame = document.getElementById('anFrame');
+  var anTitleEl = document.getElementById('anTitle');
+  var anPending = '';
+  function closeAn(){ if(anModal) anModal.classList.remove('show'); }
+  function paintAn(){
+    if(!AN_READY || !anFrame) return;
+    var d = null;
+    try{ d = anFrame.contentDocument; }catch(e){}
+    if(!d || !d.body) return;
+    try{
+      d.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light';
+      d.body.innerHTML = anPending || '';
+      d.body.scrollTop = 0; d.documentElement.scrollTop = 0;
+    }catch(e){}
+  }
+  function openAn(g){
+    if(!g) return;
+    var id = g.qEl && g.qEl.id;
+    var html = id && ORIG[id];
+    if(!html){ alert('这道题没有解析数据。'); return; }
+    anPending = html;
+    var ttl = (g.label || '题目').replace(/\s*·\s*第\d+題$/, '');
+    if(anTitleEl) anTitleEl.textContent = (ttl || '题目') + ' · 答案与解析';
+    anModal.classList.add('show');
+    if(!AN_READY){
+      var doc = '<!DOCTYPE html><html data-theme="' + (document.documentElement.dataset.theme || 'light') + '"><head><meta charset="utf-8"><style>' +
+        AN_CSS + '\nhtml,body{background:transparent!important}body{margin:0;padding:12px 16px 18px}' +
+        '\n.blurcn,.masked{filter:none!important;opacity:1!important;cursor:auto!important}</style></head><body></body></html>';
+      anFrame.onload = function(){ AN_READY = true; paintAn(); };
+      anFrame.srcdoc = doc;
+    }else{
+      paintAn();
+    }
+  }
+  if(anModal){
+    anModal.addEventListener('click', function(ev){ if(ev.target === anModal) closeAn(); });
+    document.getElementById('anClose').onclick = closeAn;
+    document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && anModal.classList.contains('show')) closeAn(); });
+  }
+
+  // ---------- 键盘快捷键：1–4 选当前题选项；←/→ 上一题/下一题（弹窗/输入框时不响应） ----------
+  function anyModalOpen(){
+    return document.getElementById('result').classList.contains('show') ||
+           document.getElementById('actionModal').classList.contains('show') ||
+           (anModal && anModal.classList.contains('show'));
+  }
+  function navList(){
+    var vis = groups.filter(function(g){ return SECTIONS[g.sec].tab === curTab; });
+    if(document.body.classList.contains('only-wrong') && reviewSnap){
+      var ans = reviewSnap.answers || {};
+      vis = vis.filter(function(g){ return !reviewStateOf(g, ans).ok; });
+    }
+    return vis;
+  }
+  document.addEventListener('keydown', function(ev){
+    if(ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
+    var t = ev.target;
+    if(t && (/^(INPUT|TEXTAREA|SELECT|OPTION)$/.test(t.tagName || '') || t.isContentEditable)) return;
+    if(anyModalOpen()) return;
+    var k = ev.key;
+    if(/^[1-4]$/.test(k)){
+      var g = curQid ? groups.find(function(x){ return x.id === curQid; }) : null;
+      if(!g || SECTIONS[g.sec].tab !== curTab) return;
+      var el = g.opts && g.opts[+k - 1];
+      if(el && el.click){ ev.preventDefault(); el.click(); }
+      return;
+    }
+    if(k === 'ArrowLeft' || k === 'ArrowRight'){
+      var list = navList(); if(!list.length) return;
+      var i = -1;
+      for(var j=0;j<list.length;j++){ if(list[j].id === curQid){ i = j; break; } }
+      if(i < 0) i = 0;
+      var n = k === 'ArrowRight' ? i + 1 : i - 1;
+      if(n < 0 || n >= list.length) return;
+      ev.preventDefault();
+      jumpTo(list[n].id);
+    }
+  });
 
   // ---------- 手动导出（始终可用） ----------
   document.getElementById('expBtn').onclick = function(){
@@ -2162,6 +2303,8 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
   Array.prototype.forEach.call(document.querySelectorAll('#sec-listening article.xq audio'), enhanceQuestionAudio);
   // 交卷后刷新/重开页面：恢复回看对错标记
   if(state.review && state.review.answers) applyReview(state.review);
+  // 从历史页「前往试卷（含纠错）」点进来：直接只看错题/空题并跳到第一题
+  try{ if(reviewSnap && /[?&]wrong=1(&|$)/.test(location.search)) setOnlyWrong(true, true); }catch(e){}
   setBarH();
   showTab(1);
   updateClock();

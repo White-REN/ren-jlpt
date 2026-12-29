@@ -673,7 +673,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
       alert('无法写入浏览器草稿：' + (e && e.message ? e.message : e));
       return;
     }
-    location.href = '../' + rec.code + '/index.html?view=' + rec.ts;
+    location.href = '../' + rec.code + '/index.html?view=' + rec.ts + (rec.draft ? '' : '&wrong=1');
   }
   $('goPaper').onclick = function(){ openPaper(findRec(selectedKey)); };
 
