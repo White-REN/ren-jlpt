@@ -1,9 +1,9 @@
 # REN-JLPT · JLPT N2 真题模拟考（离线版）
 
-[![下载离线版 v1.3.0 · zip](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E7%A6%BB%E7%BA%BF%E7%89%88_v1.3.0-zip-e60012?style=for-the-badge&logo=github&logoColor=white)](https://github.com/White-REN/ren-jlpt/archive/refs/tags/v1.3.0.zip)
+[![下载离线版 v1.4.0 · zip](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E7%A6%BB%E7%BA%BF%E7%89%88_v1.4.0-zip-e60012?style=for-the-badge&logo=github&logoColor=white)](https://github.com/White-REN/ren-jlpt/archive/refs/tags/v1.4.0.zip)
 
 > **第一次用？点上面红色按钮直接下载 zip → 解压 → 双击 `index.html` 就能开始做卷**（推荐电脑版 Chrome / Edge）。
-> 徽章没显示就点这里：**[下载 v1.3.0 zip](https://github.com/White-REN/ren-jlpt/archive/refs/tags/v1.3.0.zip)** ｜ [Release 页面](https://github.com/White-REN/ren-jlpt/releases)
+> 徽章没显示就点这里：**[下载 v1.4.0 zip](https://github.com/White-REN/ren-jlpt/archive/refs/tags/v1.4.0.zip)** ｜ [Release 页面](https://github.com/White-REN/ren-jlpt/releases)
 
 <p align="center"><img src="docs/homepage.png" alt="JLPT N2 真题模拟考 · 试卷列表截图" width="900"></p>
 
