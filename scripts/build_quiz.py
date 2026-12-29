@@ -621,6 +621,12 @@ body>header, body>nav, footer, .mainnav{display:none!important}
   content:'已选';flex:none;margin-left:auto;align-self:center;background:var(--pg-picked-line);color:#fff;
   font-size:11px;font-weight:700;line-height:1;padding:3px 8px;border-radius:999px;white-space:nowrap}
 .n .no .num .onum,.onum{color:var(--pg-picked-line);font-weight:800;margin-right:4px;flex:none}
+/* 听力概要理解/即時応答/統合理解：纯序号选项保持居中，选中时不加「已选」文字胶囊，只变红与实心序号 */
+.options.numonly li{align-items:center}
+.options.numonly li .mark{display:none}
+.options.numonly li.picked::after{content:none;display:none}
+.options.numonly li.picked .num{border-radius:50%;width:26px;height:26px;min-width:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+
 .options li>.num,.opt>.no,.opt>.n{flex:none}
 .correct,.opt.correct{background:var(--pg-ok-bg)!important;border-color:var(--pg-ok)!important}
 .wrong,.opt.wrong{background:var(--pg-ng-bg)!important;border-color:var(--pg-ng)!important}
