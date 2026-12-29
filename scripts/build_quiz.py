@@ -182,19 +182,6 @@ def session_list():
     return sorted(codes, reverse=True)
 
 
-def lv_switcher(active, n2_href, n1_href, n3_href):
-    """级别切换：N1 / N2 / N3。N2 是当前实际版本；N1、N3 只是筹备中的占位页。"""
-    items = []
-    for lv, href in (("N1", n1_href), ("N2", n2_href), ("N3", n3_href)):
-        if lv == active:
-            items.append('<span class="lv on" aria-current="page" title="%s · 当前版本"><b>%s</b></span>' % (lv, lv))
-        elif lv == "N2":
-            items.append('<a class="lv" href="%s" title="N2 · 当前实际版本"><b>N2</b></a>' % href)
-        else:
-            items.append('<a class="lv soon" href="%s" title="%s · 筹备中，等有用户需求再补齐"><b>%s</b><i>筹备中</i></a>' % (href, lv, lv))
-    return '<nav class="lvsw" aria-label="级别切换">' + "".join(items) + '</nav>'
-
-
 def build_levels():
     """N1 / N3 占位页（筹备中）：quiz/n1/index.html、quiz/n3/index.html，复用索引页模板与样式。"""
     for lv in ("N1", "N3"):
@@ -203,7 +190,6 @@ def build_levels():
             ("<title>JLPT N2 真题 · 模拟考合集</title>", "<title>JLPT %s 真题 · 筹备中</title>" % lv),
             ("  <div class=\"logo\">N2</div>", "  <div class=\"logo\">%s</div>" % lv),
             ("  <div class=\"brand\">真题模拟考 <small>2010–2026 · 本地离线</small>", "  <div class=\"brand\">真题模拟考 <small>%s · 筹备中</small>" % lv),
-            ("__LVSW__", lv_switcher(lv, "../index.html", "index.html" if lv == "N1" else "../n1/index.html", "index.html" if lv == "N3" else "../n3/index.html")),
             ("      <h1><i>N2</i>历年真题 · 模拟考</h1>", "      <h1><i>%s</i>筹备中 · 暂未收录</h1>" % lv),
             ("      <p>每套都是独立页面：计时（Ⅰ 105 分 / Ⅱ 50 分）、自动存档、交卷计分、导出 JSON。音频已本地化，断网可做。<br>做题次数只统计「完整做完」的卷子：言語知識・読解・聴解 全部题目作答后交卷才计 1 次，并自动保存一份 JSON 到 <code>quiz/history</code>（首次交卷按提示选择并授权一次该文件夹，以后不再询问；取消或失败则自动下载）。</p>",
              "      <p>%s 的真题、音频与页面都还没接，先把位置留在这里——等有用户需求再考虑补齐。目前整套工具只做了 <b>N2</b>：32 回真题，计时 / 交卷存档 / 错题索引 / 看解析全都有。</p>" % lv),
@@ -214,7 +200,7 @@ def build_levels():
              "    <span class=\"soon-badge\">%s · 筹备中</span>\n"
              "    <h2>这里暂时只有一张饼</h2>\n"
              "    <p>N1 / N3 的题源、音频与页面都还没接；真要做，也是把 N2 这套流程再跑一遍，等有人真的需要再动手。<br>现在可以先做 <b>N2</b> —— 32 回真题、计时、交卷存档、错题索引、看解析与听力重听都已经能用。</p>\n"
-             "    <div class=\"soon-actions\"><a class=\"soon-btn\" href=\"../index.html\">← 回到 N2 模拟考</a></div>\n"
+             "    <div class=\"soon-actions\"><a class=\"soon-btn\" href=\"../index.html\">← 回到 N2 模拟考</a><a class=\"soon-ghost\" href=\"../../index.html\">返回级别选择</a></div>\n"
              "  </div>" % lv),
         ]
         for a, b in repl:
@@ -254,7 +240,7 @@ def build_hub(css, info):
         )
     cards_html = "\n".join(cards)
 
-    html = HUB_TEMPLATE.replace("__CSS__", css).replace("__LVSW__", lv_switcher("N2", "index.html", "n1/index.html", "n3/index.html")).replace("__CARDS__", cards_html)
+    html = HUB_TEMPLATE.replace("__CSS__", css).replace("__CARDS__", cards_html)
     out = os.path.join(QUIZ, "index.html")
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
@@ -373,15 +359,6 @@ footer a.ren-url:hover{color:var(--red);border-color:var(--red)}
   display:inline-flex;align-items:center;gap:4px;
 }
 .hbtn:hover{border-color:var(--red);color:var(--red)}
-.lvsw{display:flex;align-items:center;gap:3px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:8px;flex:none}
-.lvsw .lv{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none;line-height:1.2;transition:color .15s ease,background-color .15s ease,opacity .15s ease}
-.lvsw .lv b{font-weight:800;letter-spacing:.04em}
-.lvsw .lv i{font-style:normal;font-size:9px;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--red-soft);color:var(--red);letter-spacing:.02em}
-.lvsw .lv:hover{color:var(--red)}
-.lvsw .lv.on{background:var(--red);color:#fff;cursor:default}
-.lvsw .lv.soon{opacity:.78}
-.lvsw .lv.soon:hover{opacity:1}
-@media (max-width:760px){.lvsw .lv.soon i{display:none}.brand small{display:none}}
 main{max-width:1060px;margin:0 auto;padding:26px 18px 70px}
 .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 2px 18px}
 .hero h1{font-size:26px;margin:0;letter-spacing:-.3px}
@@ -395,6 +372,8 @@ main{max-width:1060px;margin:0 auto;padding:26px 18px 70px}
 .soonbox p{margin:0 auto;max-width:540px;color:var(--muted);font-size:13.5px;line-height:1.9}
 .soonbox p b{color:var(--text)}
 .soon-actions{margin-top:22px}
+.soon-ghost{display:inline-block;margin-left:14px;color:var(--muted);font-size:13px;font-weight:700;text-decoration:none;border-bottom:1px dotted var(--line);vertical-align:middle}
+.soon-ghost:hover{color:var(--red);border-color:var(--red)}
 .soon-btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:11px 22px;border-radius:999px;transition:opacity .15s ease,transform .1s ease}
 .soon-btn:hover{opacity:.9}
 .soon-btn:active{transform:scale(.98)}
@@ -441,7 +420,6 @@ html.vt #main:not(.layout-swap){animation:none}
 <header>
   <div class="logo">N2</div>
   <div class="brand">真题模拟考 <small>2010–2026 · 本地离线</small><span class="by">by <a href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a></span></div>
-  __LVSW__
   <div class="spacer"></div>
   <a class="hbtn" href="history/index.html">历史记录 · 错题</a>
   <button class="hbtn" id="themeBtn">深色</button>
@@ -2412,15 +2390,6 @@ footer a.ren-url:hover{color:var(--red);border-color:var(--red)}
   display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
 }
 .hbtn:hover{border-color:var(--red);color:var(--red)}
-.lvsw{display:flex;align-items:center;gap:3px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:8px;flex:none}
-.lvsw .lv{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none;line-height:1.2;transition:color .15s ease,background-color .15s ease,opacity .15s ease}
-.lvsw .lv b{font-weight:800;letter-spacing:.04em}
-.lvsw .lv i{font-style:normal;font-size:9px;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--red-soft);color:var(--red);letter-spacing:.02em}
-.lvsw .lv:hover{color:var(--red)}
-.lvsw .lv.on{background:var(--red);color:#fff;cursor:default}
-.lvsw .lv.soon{opacity:.78}
-.lvsw .lv.soon:hover{opacity:1}
-@media (max-width:760px){.lvsw .lv.soon i{display:none}.brand small{display:none}}
 main{max-width:1120px;margin:0 auto;padding:26px 18px 70px}
 .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 2px 18px}
 .hero h1{font-size:26px;margin:0;letter-spacing:-.3px}
