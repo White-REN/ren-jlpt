@@ -339,7 +339,7 @@ body.review-on #n2bar #wrongBtn{display:inline-block}
 .qc-keys{font-size:10.5px;color:var(--pg-dim);line-height:1.5;margin-top:7px;text-align:center}
 .rv-tag.ok{background:var(--pg-ok-bg);color:var(--pg-ok)}
 .rv-tag.bad{background:var(--pg-ng-bg);color:var(--pg-ng)}
-.rv-tag.miss{background:var(--pg-blank);color:var(--pg-muted)}
+.rv-tag.miss{background:var(--pg-line);color:var(--pg-muted)}
 #card .qj.ok{background:var(--pg-ok);border-color:var(--pg-ok);color:#fff}
 #card .qj.bad{background:var(--pg-ng);border-color:var(--pg-ng);color:#fff}
 #card .qj.miss{background:var(--pg-opt-bg);border-color:var(--pg-ng);color:var(--pg-ng);border-style:dashed}
@@ -2009,7 +2009,12 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
     '\narticle.xq .chip,article.xq .sig,article.xq .icon,article.xq .ansbadge{background-color:var(--an-soft)!important}' +
     '\narticle.xq .icon.i-blue,article.xq .icon.i-green{color:var(--an-red)!important}' +
     '\n.s-zh{display:block;margin:2px 0 8px;padding:5px 10px 5px 12px;border-left:3px solid var(--an-red);' +
-      'color:var(--an-ink);background:var(--an-soft);border-radius:6px;font-size:.86em;line-height:1.7;font-family:inherit}';
+      'color:var(--an-ink);background:var(--an-soft);border-radius:6px;font-size:.86em;line-height:1.7;font-family:inherit}' +
+    '\n.audio-row,.audio-label,.xq-an .pbtn,.xq-an .toggle-all,.xq-an .replay-button{display:none!important}' +
+    '\n.xq-an .v-tag{background:var(--an-red)!important;color:#fff!important}' +
+    '\n::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}' +
+    '::-webkit-scrollbar-thumb{background:var(--an-line);border-radius:999px;border:2px solid transparent;background-clip:padding-box}' +
+    '::-webkit-scrollbar-thumb:hover{background:var(--an-red)}::-webkit-scrollbar-button{display:none;width:0;height:0}::-webkit-scrollbar-corner{background:transparent}';
   // 弹层内的交互（原站脚本没带过来，这里补上）：阅读「原文 / 対照 / 翻訳」切换 + 原文里点句子显示/收起中文
   var AN_UI_JS = '<script>(function(){' +
     'document.addEventListener("click",function(e){' +
@@ -2031,6 +2036,10 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
     try{
       d.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light';
       d.body.innerHTML = anPending || '';
+      // 听力解析里「逐句原文」原本靠原站脚本展开/收起：内容已全部直出，把提示改成静态标题
+      Array.prototype.forEach.call(d.body.querySelectorAll('.sec-title'), function(el){
+        if(el.textContent.indexOf('逐句原文') >= 0) el.textContent = '逐句原文';
+      });
       d.body.scrollTop = 0; d.documentElement.scrollTop = 0;
     }catch(e){}
   }
