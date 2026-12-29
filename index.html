@@ -61,6 +61,27 @@ h1{margin:0; font-size:28px; letter-spacing:-.4px}
 .tips b{ color:var(--text) }
 .tips code{ background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:1px 5px; font-size:12px }
 .foot{ text-align:center; color:var(--muted); font-size:12px; margin-top:16px; line-height:1.8 }
+/* ===== 移动端 / 平板适配 ===== */
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+a,button{touch-action:manipulation}
+@media (max-width:480px){
+  body{padding:20px 14px}
+  .hero{gap:12px;margin-bottom:16px}
+  .logo{width:46px;height:46px;border-radius:14px;font-size:18px}
+  h1{font-size:24px}
+  .sub{font-size:13px}
+  .levels{gap:6px;margin-top:12px}
+  .lvsel{padding:7px 10px;font-size:13px;gap:5px;border-radius:12px}
+  .lvsel small{font-size:9.5px;padding:2px 6px}
+  .card{padding:18px 17px 16px;border-radius:18px}
+  .card h2{font-size:20px}
+  .tips{padding:14px 15px;font-size:12.5px}
+}
+@media (hover:none), (pointer:coarse){
+  .lvsel,.card,.card.primary{min-height:44px}
+  .card:active{transform:scale(.99)}
+}
+
 /* ===== 跨页面切换动效（View Transitions）：与试卷页/历史页一致 ===== */
 @view-transition{navigation:auto}
 @keyframes pgVtOut{to{opacity:0;transform:translateY(-8px) scale(.995)}}
