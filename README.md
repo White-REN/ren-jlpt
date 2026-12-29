@@ -114,7 +114,7 @@
 ren-jlpt/
 ├── index.html              入口页（N1 / N2 / N3 级别选择 · 开始模拟考 · 历史记录 · 错题）
 ├── README.md
-├── LICENSE                 GPL-3.0（代码部分）
+├── LICENSE                 AGPL-3.0（代码部分）
 ├── docs/homepage.png       README 展示截图
 ├── quiz/                   模拟考页面（由 scripts/build_quiz.py 生成）
 │   ├── index.html          32 回索引
@@ -229,13 +229,13 @@ python scripts/fetch_papers.py
 ## 版权与致谢
 
 - 真题与单题听力音频来源于 [learnwithsubs.uk](https://learnwithsubs.uk/tw/jlpt/n2) 的公开资料整理；31 回原版完整听力音频（含例题、读题指示与答题留白）来源于 [jlpt.toolyoyo.com](https://jlpt.toolyoyo.com/) 的公开资源。**版权归日本国际交流基金会（Japan Foundation）及日本国际教育支援协会（JEES）所有**，本项目仅用于个人学习与交流，请勿商用；如有侵权请联系删除。
-- 代码（页面模板、脚本等）以 [GPL-3.0](LICENSE) 开源；`papers/` 内的真题与音频版权归主办方，**不在 GPL 许可范围内**（详见下方「许可证」）。
+- 代码（页面模板、脚本等）以 [AGPL-3.0](LICENSE) 开源；`papers/` 内的真题与音频版权归主办方，**不在 AGPL 许可范围内**（详见下方「许可证」）。
 
 ---
 
 ## 许可证
 
-- 本项目中由项目作者编写的**代码**（`scripts/`、页面模板及其 CSS/JS、根目录 `index.html`、构建生成的页面外壳等）以 **GNU General Public License v3.0（GPL-3.0）** 授权，全文见 [LICENSE](LICENSE)。你可以自由使用、修改、再分发；如果对外分发修改版，需要以同一许可证开放对应源代码，并保留版权与许可声明。
-- `papers/` 下的 JLPT 真题、听力音频，以及页面内嵌的题面、选项、听力原文等**内容**版权归日本国际交流基金会（Japan Foundation）及日本国际教育支援协会（JEES）所有，**不在 GPL-3.0 许可范围内**，本项目仅用于个人学习与交流，请勿商用或二次分发。
+- 本项目中由项目作者编写的**代码**（`scripts/`、页面模板及其 CSS/JS、根目录 `index.html`、构建生成的页面外壳等）以 **GNU Affero General Public License v3.0（AGPL-3.0）** 授权，全文见 [LICENSE](LICENSE)。你可以自由使用、修改、再分发；如果对外分发修改版，或以网页 / 网络服务形式提供给他人使用修改版，都需要以同一许可证开放对应源代码，并保留版权与许可声明。
+- `papers/` 下的 JLPT 真题、听力音频，以及页面内嵌的题面、选项、听力原文等**内容**版权归日本国际交流基金会（Japan Foundation）及日本国际教育支援协会（JEES）所有，**不在 AGPL-3.0 许可范围内**，本项目仅用于个人学习与交流，请勿商用或二次分发。
 - 只在自己的电脑 / 平板上使用而不修改、不再分发时，直接双击 `index.html` 做题即可；许可主要约束的是再分发与修改。
-- 说明：此前已发布的 tag（v1.0.0 ~ v1.3.0）在发布时使用 MIT 许可，已发出的副本无法追回；从本版本起代码改为 GPL-3.0。
+- 说明：此前已发布的 tag（v1.0.0 ~ v1.3.0）在发布时使用 MIT 许可，已发出的副本无法追回；从本版本起代码改为 AGPL-3.0。
