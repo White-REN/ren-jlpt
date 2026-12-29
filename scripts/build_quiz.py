@@ -309,6 +309,11 @@ header{
 .logo{width:32px;height:32px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
 .brand{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:17px;letter-spacing:-.2px}
 .brand small{font-weight:500;font-size:12px;color:var(--muted);letter-spacing:0}
+.brand .by{font-weight:600;font-size:11.5px;letter-spacing:.04em;color:var(--muted);opacity:.9;margin-left:2px}
+.brand .by b{color:var(--red);font-weight:800;letter-spacing:.14em}
+footer .by{font-weight:700;letter-spacing:.08em;color:var(--muted)}
+footer a.ren{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
+footer a.ren:hover{color:var(--red);border-color:var(--red)}
 .spacer{flex:1}
 .hbtn{
   border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:13px;
@@ -364,7 +369,7 @@ html.vt #main:not(.layout-swap){animation:none}
 <body>
 <header>
   <div class="logo">N2</div>
-  <div class="brand">真题模拟考 <small>2010–2026 · 本地离线</small></div>
+  <div class="brand">真题模拟考 <small>2010–2026 · 本地离线</small><span class="by">by <b>REN</b></span></div>
   <div class="spacer"></div>
   <a class="hbtn" href="history/index.html">历史记录 · 错题</a>
   <button class="hbtn" id="themeBtn">深色</button>
@@ -380,7 +385,7 @@ html.vt #main:not(.layout-swap){animation:none}
   <div class="grid" id="grid">
 __CARDS__
   </div>
-  <footer>分数为「正确率 × 60」估算（官方为尺度得点）· 全部题目作答后交卷才计入 1 次并自动导出存档 · 建议先做 2024-12 摸底 · 历史与错题分析见「历史记录」</footer>
+  <footer>分数为「正确率 × 60」估算（官方为尺度得点）· 全部题目作答后交卷才计入 1 次并自动导出存档 · 建议先做 2024-12 摸底 · 历史与错题分析见「历史记录」 · <span class="by">BY REN</span> · <a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></footer>
 </main>
 <script>
 (function(){
@@ -473,6 +478,8 @@ body>header, body>nav, footer, .mainnav{display:none!important}
   box-shadow:0 2px 12px rgba(0,0,0,.25);flex-wrap:wrap}
 #n2bar .brand{font-weight:800;letter-spacing:.3px;margin-right:6px;white-space:nowrap;color:#fff}
 #n2bar .brand i{display:inline-block;background:#e60012;border-radius:6px;padding:2px 7px;font-style:normal;margin-right:6px}
+#n2bar .ren{flex:none;font-size:10px;font-weight:800;letter-spacing:.18em;color:#8d8d95;border:1px solid #3a3a3c;border-radius:999px;padding:2px 8px 2px 10px;line-height:1.4;white-space:nowrap;transition:color .18s ease,border-color .18s ease}
+#n2bar .ren:hover{color:#fff;border-color:#e60012}
 #n2bar .lnk{color:#b8b8be;text-decoration:none;font-size:12px;white-space:nowrap}
 #n2bar .lnk:hover{color:#fff}
 #n2bar button{background:#2c2c2e;color:#fff;border:1px solid #3a3a3c;border-radius:999px;
@@ -491,6 +498,10 @@ body>header, body>nav, footer, .mainnav{display:none!important}
 
 /* 题目区 */
 #main{max-width:900px;margin:0 auto;padding:0 14px 80px;animation:pageIn .32s cubic-bezier(.22,.8,.28,1) both}
+.ren-foot{margin:26px 0 0;text-align:center;font-size:12px;color:var(--pg-dim);letter-spacing:.04em}
+.ren-foot b{font-weight:800;letter-spacing:.16em;color:var(--pg-muted)}
+.ren-foot a{color:var(--pg-dim);text-decoration:none;border-bottom:1px dotted var(--pg-line)}
+.ren-foot a:hover{color:var(--pg-picked-line);border-color:currentColor}
 .tabpage{display:none}
 .tabpage.show{display:block}
 .tabpage.page-enter{animation:secIn .26s cubic-bezier(.22,.8,.28,1) both}
@@ -800,7 +811,7 @@ html.vt #main:not(.layout-swap){animation:none}
 <body>
 
 <div id="n2bar">
-  <span class="brand"><i>N2</i>__LABEL__ 模拟考</span>
+  <span class="brand"><i>N2</i>__LABEL__ 模拟考</span><span class="ren" title="REN · 润日计划">REN</span>
   <a class="lnk" href="../index.html" title="返回试卷列表">← 全部试卷</a>
   <button id="tab1" class="on">Ⅰ 言語知識・読解</button>
   <button id="tab2">Ⅱ 聴解</button>
@@ -847,6 +858,7 @@ html.vt #main:not(.layout-swap){animation:none}
       __LISTENING__
     </div>
   </section>
+  <div class="ren-foot"><b>REN</b> · JLPT N2 真题模拟考 · <a href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></div>
 </div>
 
 <div id="cardMask"></div>
@@ -2314,6 +2326,11 @@ header{
 .logo{width:32px;height:32px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
 .brand{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:17px;letter-spacing:-.2px}
 .brand small{font-weight:500;font-size:12px;color:var(--muted);letter-spacing:0}
+.brand .by{font-weight:600;font-size:11.5px;letter-spacing:.04em;color:var(--muted);opacity:.9;margin-left:2px}
+.brand .by b{color:var(--red);font-weight:800;letter-spacing:.14em}
+footer .by{font-weight:700;letter-spacing:.08em;color:var(--muted)}
+footer a.ren{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
+footer a.ren:hover{color:var(--red);border-color:var(--red)}
 .spacer{flex:1}
 .hbtn{
   border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:13px;
@@ -2452,7 +2469,7 @@ html.vt #main:not(.layout-swap){animation:none}
 <body>
 <header>
   <div class="logo">N2</div>
-  <div class="brand">历史记录 <small>自动存档 · 错题索引</small></div>
+  <div class="brand">历史记录 <small>自动存档 · 错题索引</small><span class="by">by <b>REN</b></span></div>
   <div class="spacer"></div>
   <a class="hbtn" href="../index.html">← 模拟考列表</a>
   <button class="hbtn" id="themeBtn">深色</button>
@@ -2519,7 +2536,7 @@ html.vt #main:not(.layout-swap){animation:none}
     </div>
   </div>
 
-  <footer>全部数据只在本机浏览器里处理，不上传网络 · 估算分 = 正确率 × 60，官方为尺度得点</footer>
+  <footer>全部数据只在本机浏览器里处理，不上传网络 · 估算分 = 正确率 × 60，官方为尺度得点 · <span class="by">BY REN</span> · <a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></footer>
 </main>
 
 <script>
