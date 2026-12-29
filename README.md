@@ -1,9 +1,9 @@
 # JLPT N2 真题模拟考（离线版）
 
-[![下载离线版 v1.2.3 · zip](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E7%A6%BB%E7%BA%BF%E7%89%88_v1.2.3-zip-e60012?style=for-the-badge&logo=github&logoColor=white)](https://github.com/White-REN/n2-quiz/archive/refs/tags/v1.2.3.zip)
+[![下载离线版 v1.2.0 · zip](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E7%A6%BB%E7%BA%BF%E7%89%88_v1.2.0-zip-e60012?style=for-the-badge&logo=github&logoColor=white)](https://github.com/White-REN/n2-quiz/archive/refs/tags/v1.2.0.zip)
 
 > **第一次用？点上面红色按钮直接下载 zip → 解压 → 双击 `index.html` 就能开始做卷**（推荐电脑版 Chrome / Edge）。
-> 徽章没显示就点这里：**[下载 v1.2.3 zip](https://github.com/White-REN/n2-quiz/archive/refs/tags/v1.2.3.zip)** ｜ [Release 页面](https://github.com/White-REN/n2-quiz/releases)
+> 徽章没显示就点这里：**[下载 v1.2.0 zip](https://github.com/White-REN/n2-quiz/archive/refs/tags/v1.2.0.zip)** ｜ [Release 页面](https://github.com/White-REN/n2-quiz/releases)
 
 把 **2010-07 ～ 2026-07 共 32 回 JLPT N2 历年真题** 打包成一套纯本地、双击即用的模拟考网页：自动计时、自动存档、交卷计分、导出 JSON，还带一个历史记录与错题索引页面（扇形图 + 逐题错题 + 高频错题）。
 
