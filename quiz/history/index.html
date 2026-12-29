@@ -68,6 +68,15 @@ footer a.ren-url:hover{color:var(--red);border-color:var(--red)}
   display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
 }
 .hbtn:hover{border-color:var(--red);color:var(--red)}
+.lvsw{display:flex;align-items:center;gap:3px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:8px;flex:none}
+.lvsw .lv{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none;line-height:1.2;transition:color .15s ease,background-color .15s ease,opacity .15s ease}
+.lvsw .lv b{font-weight:800;letter-spacing:.04em}
+.lvsw .lv i{font-style:normal;font-size:9px;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--red-soft);color:var(--red);letter-spacing:.02em}
+.lvsw .lv:hover{color:var(--red)}
+.lvsw .lv.on{background:var(--red);color:#fff;cursor:default}
+.lvsw .lv.soon{opacity:.78}
+.lvsw .lv.soon:hover{opacity:1}
+@media (max-width:760px){.lvsw .lv.soon i{display:none}.brand small{display:none}}
 main{max-width:1120px;margin:0 auto;padding:26px 18px 70px}
 .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 2px 18px}
 .hero h1{font-size:26px;margin:0;letter-spacing:-.3px}
@@ -200,6 +209,7 @@ html.vt #main:not(.layout-swap){animation:none}
 <header>
   <div class="logo">N2</div>
   <div class="brand">历史记录 <small>自动存档 · 错题索引</small><span class="by">by <a href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a></span></div>
+  <nav class="lvsw" aria-label="级别切换"><a class="lv soon" href="../n1/index.html" title="N1 · 画饼中，等有用户需求再补齐"><b>N1</b><i>画饼</i></a><span class="lv on" aria-current="page" title="N2 · 当前版本"><b>N2</b></span><a class="lv soon" href="../n3/index.html" title="N3 · 画饼中，等有用户需求再补齐"><b>N3</b><i>画饼</i></a></nav>
   <div class="spacer"></div>
   <a class="hbtn" href="../index.html">← 模拟考列表</a>
   <button class="hbtn" id="themeBtn">深色</button>

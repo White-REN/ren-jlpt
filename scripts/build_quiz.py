@@ -3,7 +3,7 @@
 离线模拟考页：quiz/<考次>/index.html，并生成索引页 quiz/index.html。
 
 用法：
-  cd REN-JLPT
+  cd ren-jlpt
   python scripts/build_quiz.py            # 全部考次 + 索引
   python scripts/build_quiz.py 2024-12    # 只重建指定考次（同时刷新索引）
 
@@ -182,6 +182,54 @@ def session_list():
     return sorted(codes, reverse=True)
 
 
+def lv_switcher(active, n2_href, n1_href, n3_href):
+    """级别切换：N1 / N2 / N3。N2 是当前实际版本；N1、N3 只是画饼占位页。"""
+    items = []
+    for lv, href in (("N1", n1_href), ("N2", n2_href), ("N3", n3_href)):
+        if lv == active:
+            items.append('<span class="lv on" aria-current="page" title="%s · 当前版本"><b>%s</b></span>' % (lv, lv))
+        elif lv == "N2":
+            items.append('<a class="lv" href="%s" title="N2 · 当前实际版本"><b>N2</b></a>' % href)
+        else:
+            items.append('<a class="lv soon" href="%s" title="%s · 画饼中，等有用户需求再补齐"><b>%s</b><i>画饼</i></a>' % (href, lv, lv))
+    return '<nav class="lvsw" aria-label="级别切换">' + "".join(items) + '</nav>'
+
+
+def build_levels():
+    """N1 / N3 占位页（画饼）：quiz/n1/index.html、quiz/n3/index.html，复用索引页模板与样式。"""
+    for lv in ("N1", "N3"):
+        h = HUB_TEMPLATE
+        repl = [
+            ("<title>JLPT N2 真题 · 模拟考合集</title>", "<title>JLPT %s 真题 · 画饼中</title>" % lv),
+            ("  <div class=\"logo\">N2</div>", "  <div class=\"logo\">%s</div>" % lv),
+            ("  <div class=\"brand\">真题模拟考 <small>2010–2026 · 本地离线</small>", "  <div class=\"brand\">真题模拟考 <small>%s · 画饼中</small>" % lv),
+            ("__LVSW__", lv_switcher(lv, "../index.html", "index.html" if lv == "N1" else "../n1/index.html", "index.html" if lv == "N3" else "../n3/index.html")),
+            ("      <h1><i>N2</i>历年真题 · 模拟考</h1>", "      <h1><i>%s</i>画饼中 · 暂未收录</h1>" % lv),
+            ("      <p>每套都是独立页面：计时（Ⅰ 105 分 / Ⅱ 50 分）、自动存档、交卷计分、导出 JSON。音频已本地化，断网可做。<br>做题次数只统计「完整做完」的卷子：言語知識・読解・聴解 全部题目作答后交卷才计 1 次，并自动保存一份 JSON 到 <code>quiz/history</code>（首次交卷按提示选择并授权一次该文件夹，以后不再询问；取消或失败则自动下载）。</p>",
+             "      <p>%s 的真题、音频和页面都还没做，先把位置占着——等有用户需求再考虑补齐，目前整套工具只做了 <b>N2</b>（32 回真题，计时 / 交卷存档 / 错题索引 / 看解析全都有）。</p>" % lv),
+            ("    <div class=\"legend\"><span>「旧题型」为 2019 年及以前的卷面结构（题数略多），语法题量不同但考点一致。</span></div>",
+             "    <div class=\"legend\"><span>想催更 N1 / N3？去 <a href=\"https://github.com/White-REN/ren-jlpt/issues\" target=\"_blank\" rel=\"noopener\">GitHub 提 issue</a>，或在 <a href=\"https://ren.spirgen.com\" target=\"_blank\" rel=\"noopener\">ren.spirgen.com</a> 留言。</span></div>"),
+            ("  <div class=\"grid\" id=\"grid\">\n__CARDS__\n  </div>",
+             "  <div class=\"soonbox\">\n"
+             "    <span class=\"soon-badge\">%s · 画饼中</span>\n"
+             "    <h2>这里暂时只有一张饼</h2>\n"
+             "    <p>N1 和 N3 的题源、音频、页面都还没接；要做也是同一套流程再跑一遍，等有人真的需要再做。<br>现在可以先做 <b>N2</b> —— 32 回真题、计时、交卷存档、错题索引、看解析与听力重听都已经能用。</p>\n"
+             "    <div class=\"soon-actions\"><a class=\"soon-btn\" href=\"../index.html\">← 回到 N2 模拟考</a></div>\n"
+             "  </div>" % lv),
+        ]
+        for a, b in repl:
+            assert h.count(a) == 1, (lv, a[:60], h.count(a))
+            h = h.replace(a, b, 1)
+        foot_old = '<footer>分数为「正确率 × 60」估算（官方为尺度得点）· 全部题目作答后交卷才计入 1 次并自动导出存档 · 建议先做 2024-12 摸底 · 历史与错题分析见「历史记录」 · <span class="by">BY</span> <a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a> · <a class="ren-url" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></footer>'
+        assert h.count(foot_old) == 1
+        h = h.replace(foot_old, '<footer>%s 目前为占位页（画饼中）· 仅 N2 可用 · <span class="by">BY</span> <a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a> · <a class="ren-url" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></footer>' % lv, 1)
+        outdir = os.path.join(QUIZ, lv.lower())
+        os.makedirs(outdir, exist_ok=True)
+        with open(os.path.join(outdir, "index.html"), "w", encoding="utf-8") as f:
+            f.write(h)
+        print("written quiz/%s/index.html  (占位页)" % lv.lower())
+
+
 def build_hub(css, info):
     cards = []
     for i, code in enumerate(info["codes"]):
@@ -206,7 +254,7 @@ def build_hub(css, info):
         )
     cards_html = "\n".join(cards)
 
-    html = HUB_TEMPLATE.replace("__CSS__", css).replace("__CARDS__", cards_html)
+    html = HUB_TEMPLATE.replace("__CSS__", css).replace("__LVSW__", lv_switcher("N2", "index.html", "n1/index.html", "n3/index.html")).replace("__CARDS__", cards_html)
     out = os.path.join(QUIZ, "index.html")
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
@@ -216,10 +264,11 @@ def build_hub(css, info):
 def build_history():
     outdir = os.path.join(QUIZ, "history")
     os.makedirs(outdir, exist_ok=True)
+    html = HISTORY_TEMPLATE.replace("__LVSW__", lv_switcher("N2", "../index.html", "../n1/index.html", "../n3/index.html"))
     out = os.path.join(outdir, "index.html")
     with open(out, "w", encoding="utf-8") as f:
-        f.write(HISTORY_TEMPLATE)
-    print("written quiz/history/index.html  (%d chars)" % len(HISTORY_TEMPLATE))
+        f.write(html)
+    print("written quiz/history/index.html  (%d chars)" % len(html))
 
 
 def main():
@@ -259,6 +308,7 @@ def main():
 
     build_hub(css, {"codes": codes, "counts": all_counts, "audio": audio})
     build_history()
+    build_levels()
 
 
 HUB_TEMPLATE = r'''<!DOCTYPE html>
@@ -324,12 +374,31 @@ footer a.ren-url:hover{color:var(--red);border-color:var(--red)}
   display:inline-flex;align-items:center;gap:4px;
 }
 .hbtn:hover{border-color:var(--red);color:var(--red)}
+.lvsw{display:flex;align-items:center;gap:3px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:8px;flex:none}
+.lvsw .lv{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none;line-height:1.2;transition:color .15s ease,background-color .15s ease,opacity .15s ease}
+.lvsw .lv b{font-weight:800;letter-spacing:.04em}
+.lvsw .lv i{font-style:normal;font-size:9px;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--red-soft);color:var(--red);letter-spacing:.02em}
+.lvsw .lv:hover{color:var(--red)}
+.lvsw .lv.on{background:var(--red);color:#fff;cursor:default}
+.lvsw .lv.soon{opacity:.78}
+.lvsw .lv.soon:hover{opacity:1}
+@media (max-width:760px){.lvsw .lv.soon i{display:none}.brand small{display:none}}
 main{max-width:1060px;margin:0 auto;padding:26px 18px 70px}
 .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 2px 18px}
 .hero h1{font-size:26px;margin:0;letter-spacing:-.3px}
 .hero h1 i{font-style:normal;background:var(--red);color:#fff;border-radius:8px;padding:2px 9px;font-size:15px;margin-right:8px;vertical-align:2px}
 .hero p{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.7}
 .legend{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend a{color:var(--red);font-weight:700;text-decoration:none;border-bottom:1px dotted var(--red)}
+.soonbox{margin-top:8px;background:var(--card);border:1px dashed var(--line);border-radius:22px;padding:38px 28px 36px;box-shadow:var(--shadow);text-align:center}
+.soon-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--red);background:var(--red-soft);border-radius:999px;padding:4px 13px}
+.soonbox h2{margin:16px 0 8px;font-size:21px;letter-spacing:-.2px}
+.soonbox p{margin:0 auto;max-width:540px;color:var(--muted);font-size:13.5px;line-height:1.9}
+.soonbox p b{color:var(--text)}
+.soon-actions{margin-top:22px}
+.soon-btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:11px 22px;border-radius:999px;transition:opacity .15s ease,transform .1s ease}
+.soon-btn:hover{opacity:.9}
+.soon-btn:active{transform:scale(.98)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .card{
   display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;
@@ -373,6 +442,7 @@ html.vt #main:not(.layout-swap){animation:none}
 <header>
   <div class="logo">N2</div>
   <div class="brand">真题模拟考 <small>2010–2026 · 本地离线</small><span class="by">by <a href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a></span></div>
+  __LVSW__
   <div class="spacer"></div>
   <a class="hbtn" href="history/index.html">历史记录 · 错题</a>
   <button class="hbtn" id="themeBtn">深色</button>
@@ -2343,6 +2413,15 @@ footer a.ren-url:hover{color:var(--red);border-color:var(--red)}
   display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
 }
 .hbtn:hover{border-color:var(--red);color:var(--red)}
+.lvsw{display:flex;align-items:center;gap:3px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:8px;flex:none}
+.lvsw .lv{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none;line-height:1.2;transition:color .15s ease,background-color .15s ease,opacity .15s ease}
+.lvsw .lv b{font-weight:800;letter-spacing:.04em}
+.lvsw .lv i{font-style:normal;font-size:9px;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--red-soft);color:var(--red);letter-spacing:.02em}
+.lvsw .lv:hover{color:var(--red)}
+.lvsw .lv.on{background:var(--red);color:#fff;cursor:default}
+.lvsw .lv.soon{opacity:.78}
+.lvsw .lv.soon:hover{opacity:1}
+@media (max-width:760px){.lvsw .lv.soon i{display:none}.brand small{display:none}}
 main{max-width:1120px;margin:0 auto;padding:26px 18px 70px}
 .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 2px 18px}
 .hero h1{font-size:26px;margin:0;letter-spacing:-.3px}
@@ -2475,6 +2554,7 @@ html.vt #main:not(.layout-swap){animation:none}
 <header>
   <div class="logo">N2</div>
   <div class="brand">历史记录 <small>自动存档 · 错题索引</small><span class="by">by <a href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a></span></div>
+  __LVSW__
   <div class="spacer"></div>
   <a class="hbtn" href="../index.html">← 模拟考列表</a>
   <button class="hbtn" id="themeBtn">深色</button>
