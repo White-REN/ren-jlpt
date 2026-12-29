@@ -431,6 +431,7 @@ html.vt #main:not(.layout-swap){animation:none}
   <button id="submitBtn" title="交卷（计分并保存）或暂存（保存进度稍后继续）">交卷 / 暂存</button>
   <button id="wrongBtn" title="交卷后回看：只看错题 / 显示全部">只看错题</button>
 </div>
+<script>try{if(localStorage.getItem('runjp-quiz-layout')==='double'){document.body.classList.add('layout-double');var _lb=document.getElementById('layoutBtn');if(_lb){_lb.textContent='单页';_lb.title='当前双页显示（相邻两题并排 / 読解左文右题），点击切换为单页';}}}catch(e){}</script>
 
 <div id="main">
   <section class="tabpage show" id="page1">
