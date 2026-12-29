@@ -56,8 +56,10 @@ header{
 .brand .by{font-weight:600;font-size:11.5px;letter-spacing:.04em;color:var(--muted);opacity:.9;margin-left:2px}
 .brand .by b{color:var(--red);font-weight:800;letter-spacing:.14em}
 footer .by{font-weight:700;letter-spacing:.08em;color:var(--muted)}
-footer a.ren{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
-footer a.ren:hover{color:var(--red);border-color:var(--red)}
+footer a.ren{color:var(--red);font-weight:800;letter-spacing:.12em;text-decoration:none;border-bottom:1px dotted transparent;transition:border-color .15s ease,opacity .15s ease}
+footer a.ren:hover{border-color:var(--red);opacity:.85}
+footer a.ren-url{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
+footer a.ren-url:hover{color:var(--red);border-color:var(--red)}
 .spacer{flex:1}
 .hbtn{
   border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:13px;
@@ -263,7 +265,7 @@ html.vt #main:not(.layout-swap){animation:none}
     </div>
   </div>
 
-  <footer>全部数据只在本机浏览器里处理，不上传网络 · 估算分 = 正确率 × 60，官方为尺度得点 · <span class="by">BY REN</span> · <a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></footer>
+  <footer>全部数据只在本机浏览器里处理，不上传网络 · 估算分 = 正确率 × 60，官方为尺度得点 · <span class="by">BY</span> <a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a> · <a class="ren-url" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></footer>
 </main>
 
 <script>

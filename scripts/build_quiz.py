@@ -312,8 +312,10 @@ header{
 .brand .by{font-weight:600;font-size:11.5px;letter-spacing:.04em;color:var(--muted);opacity:.9;margin-left:2px}
 .brand .by b{color:var(--red);font-weight:800;letter-spacing:.14em}
 footer .by{font-weight:700;letter-spacing:.08em;color:var(--muted)}
-footer a.ren{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
-footer a.ren:hover{color:var(--red);border-color:var(--red)}
+footer a.ren{color:var(--red);font-weight:800;letter-spacing:.12em;text-decoration:none;border-bottom:1px dotted transparent;transition:border-color .15s ease,opacity .15s ease}
+footer a.ren:hover{border-color:var(--red);opacity:.85}
+footer a.ren-url{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
+footer a.ren-url:hover{color:var(--red);border-color:var(--red)}
 .spacer{flex:1}
 .hbtn{
   border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:13px;
@@ -385,7 +387,7 @@ html.vt #main:not(.layout-swap){animation:none}
   <div class="grid" id="grid">
 __CARDS__
   </div>
-  <footer>分数为「正确率 × 60」估算（官方为尺度得点）· 全部题目作答后交卷才计入 1 次并自动导出存档 · 建议先做 2024-12 摸底 · 历史与错题分析见「历史记录」 · <span class="by">BY REN</span> · <a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></footer>
+  <footer>分数为「正确率 × 60」估算（官方为尺度得点）· 全部题目作答后交卷才计入 1 次并自动导出存档 · 建议先做 2024-12 摸底 · 历史与错题分析见「历史记录」 · <span class="by">BY</span> <a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a> · <a class="ren-url" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></footer>
 </main>
 <script>
 (function(){
@@ -496,6 +498,11 @@ body>header, body>nav, footer, .mainnav{display:none!important}
 
 /* 题目区 */
 #main{max-width:900px;margin:0 auto;padding:0 14px 80px;animation:pageIn .32s cubic-bezier(.22,.8,.28,1) both}
+.ren-foot{margin:26px 0 0;text-align:center;font-size:12px;color:var(--pg-dim);letter-spacing:.04em;line-height:1.8}
+.ren-foot a.ren{color:var(--pg-picked-line);font-weight:800;letter-spacing:.16em;text-decoration:none;border-bottom:1px dotted transparent;transition:border-color .15s ease,opacity .15s ease}
+.ren-foot a.ren:hover{border-color:currentColor;opacity:.85}
+.ren-foot a.ren-url{color:var(--pg-dim);text-decoration:none;border-bottom:1px dotted var(--pg-line)}
+.ren-foot a.ren-url:hover{color:var(--pg-picked-line);border-color:currentColor}
 .tabpage{display:none}
 .tabpage.show{display:block}
 .tabpage.page-enter{animation:secIn .26s cubic-bezier(.22,.8,.28,1) both}
@@ -852,6 +859,7 @@ html.vt #main:not(.layout-swap){animation:none}
       __LISTENING__
     </div>
   </section>
+  <div class="ren-foot"><a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a> · JLPT N2 真题模拟考 · <a class="ren-url" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></div>
 </div>
 
 <div id="cardMask"></div>
@@ -2322,8 +2330,10 @@ header{
 .brand .by{font-weight:600;font-size:11.5px;letter-spacing:.04em;color:var(--muted);opacity:.9;margin-left:2px}
 .brand .by b{color:var(--red);font-weight:800;letter-spacing:.14em}
 footer .by{font-weight:700;letter-spacing:.08em;color:var(--muted)}
-footer a.ren{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
-footer a.ren:hover{color:var(--red);border-color:var(--red)}
+footer a.ren{color:var(--red);font-weight:800;letter-spacing:.12em;text-decoration:none;border-bottom:1px dotted transparent;transition:border-color .15s ease,opacity .15s ease}
+footer a.ren:hover{border-color:var(--red);opacity:.85}
+footer a.ren-url{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
+footer a.ren-url:hover{color:var(--red);border-color:var(--red)}
 .spacer{flex:1}
 .hbtn{
   border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:13px;
@@ -2529,7 +2539,7 @@ html.vt #main:not(.layout-swap){animation:none}
     </div>
   </div>
 
-  <footer>全部数据只在本机浏览器里处理，不上传网络 · 估算分 = 正确率 × 60，官方为尺度得点 · <span class="by">BY REN</span> · <a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></footer>
+  <footer>全部数据只在本机浏览器里处理，不上传网络 · 估算分 = 正确率 × 60，官方为尺度得点 · <span class="by">BY</span> <a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a> · <a class="ren-url" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></footer>
 </main>
 
 <script>
