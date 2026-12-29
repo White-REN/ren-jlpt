@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JLPT N2 真题 · 历史记录与错题索引</title>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('runjp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(/Mac/i.test(navigator.platform||''))document.documentElement.dataset.os='mac'}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('runjp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(/Mac/i.test(navigator.platform||''))document.documentElement.dataset.os='mac';if('onpagereveal' in window)document.documentElement.classList.add('vt')}catch(e){}</script>
 <style>
 :root{
   --red:#e60012; --red-soft:#ffe9ea;
@@ -171,6 +171,20 @@ main{animation:pageIn .3s cubic-bezier(.22,.8,.28,1) both}
 .chip:active,.del:active,.cont:active,.btn:active,.hbtn:active,#goPaper:active{transform:scale(.97)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important}
+}
+
+/* ===== 跨页面切换动效（View Transitions）：主页 ↔ 试卷 ↔ 历史页 淡入滑出 ===== */
+@view-transition{navigation:auto}
+html.vt main{animation:none}
+html.vt #main:not(.layout-swap){animation:none}
+@keyframes pgVtOld{to{opacity:0;transform:translateY(-8px) scale(.995)}}
+@keyframes pgVtNew{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+::view-transition{background:var(--bg)}
+::view-transition-group(root){animation-duration:.34s;animation-timing-function:cubic-bezier(.22,.8,.28,1)}
+::view-transition-old(root){animation:pgVtOld .15s ease both}
+::view-transition-new(root){animation:pgVtNew .3s cubic-bezier(.22,.8,.28,1) .04s both}
+@media (prefers-reduced-motion: reduce){
+  ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.001ms!important;animation-delay:0s!important}
 }
 </style>
 </head>
