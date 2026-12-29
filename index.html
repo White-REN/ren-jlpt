@@ -61,6 +61,17 @@ h1{margin:0; font-size:28px; letter-spacing:-.4px}
 .tips b{ color:var(--text) }
 .tips code{ background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:1px 5px; font-size:12px }
 .foot{ text-align:center; color:var(--muted); font-size:12px; margin-top:16px; line-height:1.8 }
+/* ===== 跨页面切换动效（View Transitions）：与试卷页/历史页一致 ===== */
+@view-transition{navigation:auto}
+@keyframes pgVtOut{to{opacity:0;transform:translateY(-8px) scale(.995)}}
+@keyframes pgVtIn{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+::view-transition{background:var(--bg)}
+::view-transition-group(root){animation-duration:.34s;animation-timing-function:cubic-bezier(.22,.8,.28,1)}
+::view-transition-old(root){animation:pgVtOut .15s ease both}
+::view-transition-new(root){animation:pgVtIn .3s cubic-bezier(.22,.8,.28,1) .04s both}
+@media (prefers-reduced-motion: reduce){
+  ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.001ms!important;animation-delay:0s!important}
+}
 </style>
 </head>
 <body>
