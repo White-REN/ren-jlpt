@@ -2027,6 +2027,32 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
   var anFrame = document.getElementById('anFrame');
   var anTitleEl = document.getElementById('anTitle');
   var anPending = '';
+  // 弹层内的附加样式：统一原站三套配色（词汇 .xv / 阅读 .xr / 听力 .xl）为当前主题的中性色 + 主红；译文不再模糊
+  var AN_EXTRA = '\nhtml,body{background:transparent!important}body{margin:0;padding:12px 16px 18px}' +
+    '\n.blurcn,.masked{filter:none!important;opacity:1!important;cursor:auto!important}' +
+    '\n:root{--focus:#e60012} html[data-theme="dark"]{--focus:#ff4d5a}' +
+    '\nhtml:not([data-theme="dark"]) .xv,html:not([data-theme="dark"]) .xg,html:not([data-theme="dark"]) .xr .rwrap,html:not([data-theme="dark"]) .xl{' +
+      '--bg:#f3f4f6;--card:#ffffff;--paper:#ffffff;--ink:#1d1d1f;--sub:#5b6069;--line:#e2e2e6;--line2:#ececf0;' +
+      '--accent:#e60012;--accent-soft:#fdecec;--accent2:#e60012;--accent2-soft:#fdecec;' +
+      '--blue:#e60012;--blue-soft:#fdecec;--purple:#e60012;--purple-soft:#fdecec;--amber:#e60012;--amber-soft:#fdecec}' +
+    '\nhtml[data-theme="dark"] .xv,html[data-theme="dark"] .xg,html[data-theme="dark"] .xr .rwrap,html[data-theme="dark"] .xl{' +
+      '--bg:#16171a;--card:#202228;--paper:#202228;--ink:#e9eaee;--sub:#a7acb6;--line:#343842;--line2:#2a2d34;' +
+      '--accent:#ff4d5a;--accent-soft:#3a2326;--accent2:#ff4d5a;--accent2-soft:#3a2326;' +
+      '--blue:#ff4d5a;--blue-soft:#3a2326;--purple:#ff4d5a;--purple-soft:#3a2326;--amber:#ff4d5a;--amber-soft:#3a2326}' +
+    '\n.s-zh{display:block;margin:2px 0 8px;padding:5px 10px 5px 12px;border-left:3px solid var(--accent);' +
+      'color:var(--ink);background:var(--bg);border-radius:6px;font-size:.86em;line-height:1.7;font-family:inherit}';
+  // 弹层内的交互（原站脚本没带过来，这里补上）：阅读「原文 / 対照 / 翻訳」切换 + 原文里点句子显示/收起中文
+  var AN_UI_JS = '<script>(function(){' +
+    'document.addEventListener("click",function(e){' +
+    'var s=e.target.closest?e.target.closest(".segmented .seg"):null;' +
+    'if(s){var rw=s.closest(".rwrap");var pm=rw?rw.querySelector(".pmode"):null;var m=s.getAttribute("data-mode");' +
+    'if(pm&&m){pm.classList.remove("mode-orig","mode-split","mode-trans");pm.classList.add("mode-"+m);' +
+    'Array.prototype.forEach.call(s.parentNode.querySelectorAll(".seg"),function(x){x.classList.toggle("on",x===s);});}return;}' +
+    'var t=e.target.closest?e.target.closest(".pane-jp .s"):null;' +
+    'if(t){var zh=t.getAttribute("data-zh");if(!zh)return;var nx=t.nextElementSibling;' +
+    'if(nx&&nx.classList&&nx.classList.contains("s-zh")){nx.parentNode.removeChild(nx);return;}' +
+    'var d=document.createElement("span");d.className="s-zh";d.textContent=zh;t.parentNode.insertBefore(d,t.nextSibling);}' +
+    '});})();<\/script>';
   function closeAn(){ if(anModal) anModal.classList.remove('show'); }
   function paintAn(){
     if(!AN_READY || !anFrame) return;
@@ -2049,9 +2075,8 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
     if(anTitleEl) anTitleEl.textContent = (ttl || '题目') + ' · 答案与解析';
     anModal.classList.add('show');
     if(!AN_READY){
-      var doc = '<!DOCTYPE html><html data-theme="' + (document.documentElement.dataset.theme || 'light') + '"><head><meta charset="utf-8"><style>' +
-        AN_CSS + '\nhtml,body{background:transparent!important}body{margin:0;padding:12px 16px 18px}' +
-        '\n.blurcn,.masked{filter:none!important;opacity:1!important;cursor:auto!important}</style></head><body></body></html>';
+      var doc = '<!DOCTYPE html><html data-theme="' + (document.documentElement.dataset.theme || 'light') +
+        '"><head><meta charset="utf-8"><style>' + AN_CSS + AN_EXTRA + '</style></head><body>' + AN_UI_JS + '</body></html>';
       anFrame.onload = function(){ AN_READY = true; paintAn(); };
       anFrame.srcdoc = doc;
     }else{
