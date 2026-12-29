@@ -1,9 +1,9 @@
 # JLPT N2 真题模拟考（离线版）
 
-[![下载离线版 v1.3.0 · zip](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E7%A6%BB%E7%BA%BF%E7%89%88_v1.3.0-zip-e60012?style=for-the-badge&logo=github&logoColor=white)](https://github.com/White-REN/n2-quiz/archive/refs/tags/v1.3.0.zip)
+[![下载离线版 v1.3.0 · zip](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E7%A6%BB%E7%BA%BF%E7%89%88_v1.3.0-zip-e60012?style=for-the-badge&logo=github&logoColor=white)](https://github.com/White-REN/REN-JLPT/archive/refs/tags/v1.3.0.zip)
 
 > **第一次用？点上面红色按钮直接下载 zip → 解压 → 双击 `index.html` 就能开始做卷**（推荐电脑版 Chrome / Edge）。
-> 徽章没显示就点这里：**[下载 v1.3.0 zip](https://github.com/White-REN/n2-quiz/archive/refs/tags/v1.3.0.zip)** ｜ [Release 页面](https://github.com/White-REN/n2-quiz/releases)
+> 徽章没显示就点这里：**[下载 v1.3.0 zip](https://github.com/White-REN/REN-JLPT/archive/refs/tags/v1.3.0.zip)** ｜ [Release 页面](https://github.com/White-REN/REN-JLPT/releases)
 
 <p align="center"><img src="docs/homepage.png" alt="JLPT N2 真题模拟考主页截图" width="900"></p>
 
@@ -20,7 +20,7 @@
 
 ## 快速开始
 
-1. 下载本仓库（`Code → Download ZIP` 解压，或 `git clone https://github.com/White-REN/n2-quiz.git`；下载包约 566 MB（GitHub 归档 zip），解压后约 790 MB，主要是听力音频：单题音频 403 MB + 完整音频 324 MB）。
+1. 下载本仓库（`Code → Download ZIP` 解压，或 `git clone https://github.com/White-REN/REN-JLPT.git`；下载包约 566 MB（GitHub 归档 zip），解压后约 790 MB，主要是听力音频：单题音频 403 MB + 完整音频 324 MB）。
 2. 双击根目录的 **`index.html`**（用 Chrome / Edge 打开）。
 3. 点 **「开始模拟考」** → 选一套卷（建议先做 `2024年12月`）→ 作答 → 点「交卷 / 暂存」→ 选「交卷」（或「暂存」保存进度稍后继续）。想看统计和错题就点 **「历史记录 · 错题」**。
 
@@ -83,7 +83,7 @@
 ## 目录结构
 
 ```
-n2-quiz/
+REN-JLPT/
 ├── index.html              入口页（开始模拟考 / 历史记录 · 错题）
 ├── README.md
 ├── LICENSE                 MIT（代码部分）
@@ -155,7 +155,7 @@ n2-quiz/
 改完模板/样式或重新下载了真题后：
 
 ```bash
-cd n2-quiz
+cd REN-JLPT
 python scripts/build_quiz.py          # 全部 32 回 + 索引 + quiz/history/index.html
 python scripts/build_quiz.py 2024-12  # 只重建某一回（同时刷新索引与 history 页）
 ```
