@@ -1892,6 +1892,12 @@ main{max-width:1120px;margin:0 auto;padding:26px 18px 70px}
 .panel.wide{grid-column:1/-1}
 .panel h3{margin:0 0 10px;font-size:15px;font-weight:800}
 .panel h3 small{font-weight:500;color:var(--muted);font-size:12px;margin-left:6px}
+.panel h3.detail-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#goPaper{flex:none;border:1px solid var(--red);background:var(--red);color:#fff;border-radius:999px;
+  padding:9px 20px;font-size:14px;font-weight:800;line-height:1.3;cursor:pointer;font-family:inherit;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(230,0,18,.28);transition:opacity .12s,transform .1s}
+#goPaper:hover{opacity:.9}
+#goPaper:active{transform:scale(.97)}
 .panel-sub{font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.6}
 .hint{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}
 .hint.ok-hint{color:var(--ok);font-weight:600}
@@ -2004,7 +2010,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
     </div>
 
     <div class="panel" id="detailPanel">
-      <h3>错题索引 <small id="detailTitle"></small></h3>
+      <h3 class="detail-h"><span>错题索引 <small id="detailTitle"></small></span><button type="button" id="goPaper" title="打开这套卷子并标出这次的对错（含纠错）">前往试卷（含纠错）→</button></h3>
       <div class="panel-sub" id="detailMeta"></div>
       <div id="wrongList"></div>
     </div>
@@ -2452,6 +2458,30 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-
     }
     location.href = '../' + rec.code + '/index.html?resume=' + rec.ts;
   }
+
+  // 前往试卷：打开这条记录的卷子；已交卷（含未完整）的记录直接带上对错回看，暂存记录恢复剩余时间继续做
+  function openPaper(rec){
+    if(!rec) return;
+    var st = {answers: rec.answers || {}, started: true, useMinutes: {}};
+    if(rec.draft){
+      if(rec.timer){
+        var t = {};
+        [1,2].forEach(function(k){
+          var c = rec.timer[k] || rec.timer[String(k)];
+          if(c && typeof c.left === 'number') t[k] = {left: Math.max(0, Math.floor(c.left)), running:false};
+        });
+        if(t[1] || t[2]) st.clock = t;
+      }
+    }else if(rec.ts){
+      st.review = {answers: rec.answers || {}, ts: rec.ts};
+    }
+    try{ localStorage.setItem('runjp.n2.' + rec.code + '.v1', JSON.stringify(st)); }catch(e){
+      alert('无法写入浏览器草稿：' + (e && e.message ? e.message : e));
+      return;
+    }
+    location.href = '../' + rec.code + '/index.html?view=' + rec.ts;
+  }
+  $('goPaper').onclick = function(){ openPaper(findRec(selectedKey)); };
 
   // 删除一条记录：文件夹里的删对应 JSON 文件（需要写入权限），拖入的只从当前页面移除
   async function deleteRec(key){
