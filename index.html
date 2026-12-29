@@ -32,6 +32,17 @@ body{
 .logo{width:52px; height:52px; border-radius:16px; background:var(--red); color:#fff; font-weight:800; font-size:20px; display:grid; place-items:center; flex:none}
 h1{margin:0; font-size:28px; letter-spacing:-.4px}
 .sub{margin:6px 0 0; color:var(--muted); font-size:14px; line-height:1.7}
+.levels{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+.lvsel{display:inline-flex; align-items:center; gap:7px; padding:8px 14px; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--text); text-decoration:none; font-size:14px; font-weight:800; line-height:1.2; transition:border-color .15s ease, background-color .15s ease, transform .1s ease, opacity .15s ease}
+.lvsel b{letter-spacing:.04em}
+.lvsel small{font-size:10.5px; font-weight:700; letter-spacing:.02em; color:var(--muted); background:var(--soft); border-radius:999px; padding:2px 7px}
+.lvsel:hover{border-color:var(--red); transform:translateY(-1px)}
+.lvsel.on{border-color:var(--red); background:var(--red); color:#fff}
+.lvsel.on small{background:rgba(255,255,255,.2); color:#fff}
+.lvsel.on:hover{transform:none}
+.lvsel.soon{opacity:.88}
+.lvsel.soon:hover{opacity:1}
+@media (max-width:480px){ .levels{gap:6px} .lvsel{padding:7px 11px; font-size:13px} }
 .cards{display:grid; grid-template-columns:1fr 1fr; gap:14px}
 @media (max-width:620px){ .cards{grid-template-columns:1fr} }
 .card{
@@ -58,7 +69,12 @@ h1{margin:0; font-size:28px; letter-spacing:-.4px}
     <div class="logo">N2</div>
     <div>
       <h1>JLPT N2 真题模拟考</h1>
-      <p class="sub">2010-07 ～ 2026-07 共 32 回 · 纯本地离线 · 双击即用，不需要安装、不需要联网<br>目前只做了 <b>N2</b>；N1 / N3 是占位页（画饼中，等有需求再说）</p>
+      <p class="sub">2010-07 ～ 2026-07 共 32 回 · 纯本地离线 · 双击即用，不需要安装、不需要联网</p>
+      <div class="levels" aria-label="选择级别">
+        <a class="lvsel soon" href="quiz/n1/index.html" title="N1 · 筹备中，等有用户需求再补齐"><b>N1</b><small>筹备中</small></a>
+        <a class="lvsel on" href="quiz/index.html" title="N2 · 当前可用"><b>N2</b><small>32 回 · 可用</small></a>
+        <a class="lvsel soon" href="quiz/n3/index.html" title="N3 · 筹备中，等有用户需求再补齐"><b>N3</b><small>筹备中</small></a>
+      </div>
     </div>
   </div>
 
@@ -72,7 +88,7 @@ h1{margin:0; font-size:28px; letter-spacing:-.4px}
     <a class="card" href="quiz/history/index.html">
       <div class="k">HISTORY</div>
       <h2>历史记录 · 错题索引 →</h2>
-      <p>看历次分数、三科得分扇形图、错题科目分布、逐题错题索引与高频错题汇总。</p>
+      <p>看历次分数、三科得分扇形图、错题科目分布、逐题错题索引与高频错题汇总。记录与错题不按级别区分，统一在这里看。</p>
       <div class="go">查看历史与错题</div>
     </a>
   </div>

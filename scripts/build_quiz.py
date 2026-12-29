@@ -183,7 +183,7 @@ def session_list():
 
 
 def lv_switcher(active, n2_href, n1_href, n3_href):
-    """级别切换：N1 / N2 / N3。N2 是当前实际版本；N1、N3 只是画饼占位页。"""
+    """级别切换：N1 / N2 / N3。N2 是当前实际版本；N1、N3 只是筹备中的占位页。"""
     items = []
     for lv, href in (("N1", n1_href), ("N2", n2_href), ("N3", n3_href)):
         if lv == active:
@@ -191,29 +191,29 @@ def lv_switcher(active, n2_href, n1_href, n3_href):
         elif lv == "N2":
             items.append('<a class="lv" href="%s" title="N2 · 当前实际版本"><b>N2</b></a>' % href)
         else:
-            items.append('<a class="lv soon" href="%s" title="%s · 画饼中，等有用户需求再补齐"><b>%s</b><i>画饼</i></a>' % (href, lv, lv))
+            items.append('<a class="lv soon" href="%s" title="%s · 筹备中，等有用户需求再补齐"><b>%s</b><i>筹备中</i></a>' % (href, lv, lv))
     return '<nav class="lvsw" aria-label="级别切换">' + "".join(items) + '</nav>'
 
 
 def build_levels():
-    """N1 / N3 占位页（画饼）：quiz/n1/index.html、quiz/n3/index.html，复用索引页模板与样式。"""
+    """N1 / N3 占位页（筹备中）：quiz/n1/index.html、quiz/n3/index.html，复用索引页模板与样式。"""
     for lv in ("N1", "N3"):
         h = HUB_TEMPLATE
         repl = [
-            ("<title>JLPT N2 真题 · 模拟考合集</title>", "<title>JLPT %s 真题 · 画饼中</title>" % lv),
+            ("<title>JLPT N2 真题 · 模拟考合集</title>", "<title>JLPT %s 真题 · 筹备中</title>" % lv),
             ("  <div class=\"logo\">N2</div>", "  <div class=\"logo\">%s</div>" % lv),
-            ("  <div class=\"brand\">真题模拟考 <small>2010–2026 · 本地离线</small>", "  <div class=\"brand\">真题模拟考 <small>%s · 画饼中</small>" % lv),
+            ("  <div class=\"brand\">真题模拟考 <small>2010–2026 · 本地离线</small>", "  <div class=\"brand\">真题模拟考 <small>%s · 筹备中</small>" % lv),
             ("__LVSW__", lv_switcher(lv, "../index.html", "index.html" if lv == "N1" else "../n1/index.html", "index.html" if lv == "N3" else "../n3/index.html")),
-            ("      <h1><i>N2</i>历年真题 · 模拟考</h1>", "      <h1><i>%s</i>画饼中 · 暂未收录</h1>" % lv),
+            ("      <h1><i>N2</i>历年真题 · 模拟考</h1>", "      <h1><i>%s</i>筹备中 · 暂未收录</h1>" % lv),
             ("      <p>每套都是独立页面：计时（Ⅰ 105 分 / Ⅱ 50 分）、自动存档、交卷计分、导出 JSON。音频已本地化，断网可做。<br>做题次数只统计「完整做完」的卷子：言語知識・読解・聴解 全部题目作答后交卷才计 1 次，并自动保存一份 JSON 到 <code>quiz/history</code>（首次交卷按提示选择并授权一次该文件夹，以后不再询问；取消或失败则自动下载）。</p>",
-             "      <p>%s 的真题、音频和页面都还没做，先把位置占着——等有用户需求再考虑补齐，目前整套工具只做了 <b>N2</b>（32 回真题，计时 / 交卷存档 / 错题索引 / 看解析全都有）。</p>" % lv),
+             "      <p>%s 的真题、音频与页面都还没接，先把位置留在这里——等有用户需求再考虑补齐。目前整套工具只做了 <b>N2</b>：32 回真题，计时 / 交卷存档 / 错题索引 / 看解析全都有。</p>" % lv),
             ("    <div class=\"legend\"><span>「旧题型」为 2019 年及以前的卷面结构（题数略多），语法题量不同但考点一致。</span></div>",
              "    <div class=\"legend\"><span>想催更 N1 / N3？去 <a href=\"https://github.com/White-REN/ren-jlpt/issues\" target=\"_blank\" rel=\"noopener\">GitHub 提 issue</a>，或在 <a href=\"https://ren.spirgen.com\" target=\"_blank\" rel=\"noopener\">ren.spirgen.com</a> 留言。</span></div>"),
             ("  <div class=\"grid\" id=\"grid\">\n__CARDS__\n  </div>",
              "  <div class=\"soonbox\">\n"
-             "    <span class=\"soon-badge\">%s · 画饼中</span>\n"
+             "    <span class=\"soon-badge\">%s · 筹备中</span>\n"
              "    <h2>这里暂时只有一张饼</h2>\n"
-             "    <p>N1 和 N3 的题源、音频、页面都还没接；要做也是同一套流程再跑一遍，等有人真的需要再做。<br>现在可以先做 <b>N2</b> —— 32 回真题、计时、交卷存档、错题索引、看解析与听力重听都已经能用。</p>\n"
+             "    <p>N1 / N3 的题源、音频与页面都还没接；真要做，也是把 N2 这套流程再跑一遍，等有人真的需要再动手。<br>现在可以先做 <b>N2</b> —— 32 回真题、计时、交卷存档、错题索引、看解析与听力重听都已经能用。</p>\n"
              "    <div class=\"soon-actions\"><a class=\"soon-btn\" href=\"../index.html\">← 回到 N2 模拟考</a></div>\n"
              "  </div>" % lv),
         ]
@@ -222,7 +222,7 @@ def build_levels():
             h = h.replace(a, b, 1)
         foot_old = '<footer>分数为「正确率 × 60」估算（官方为尺度得点）· 全部题目作答后交卷才计入 1 次并自动导出存档 · 建议先做 2024-12 摸底 · 历史与错题分析见「历史记录」 · <span class="by">BY</span> <a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a> · <a class="ren-url" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></footer>'
         assert h.count(foot_old) == 1
-        h = h.replace(foot_old, '<footer>%s 目前为占位页（画饼中）· 仅 N2 可用 · <span class="by">BY</span> <a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a> · <a class="ren-url" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></footer>' % lv, 1)
+        h = h.replace(foot_old, '<footer>%s 目前为占位页（筹备中）· 仅 N2 可用 · <span class="by">BY</span> <a class="ren" href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a> · <a class="ren-url" href="https://ren.spirgen.com" target="_blank" rel="noopener">ren.spirgen.com</a></footer>' % lv, 1)
         outdir = os.path.join(QUIZ, lv.lower())
         os.makedirs(outdir, exist_ok=True)
         with open(os.path.join(outdir, "index.html"), "w", encoding="utf-8") as f:
@@ -264,11 +264,10 @@ def build_hub(css, info):
 def build_history():
     outdir = os.path.join(QUIZ, "history")
     os.makedirs(outdir, exist_ok=True)
-    html = HISTORY_TEMPLATE.replace("__LVSW__", lv_switcher("N2", "../index.html", "../n1/index.html", "../n3/index.html"))
     out = os.path.join(outdir, "index.html")
     with open(out, "w", encoding="utf-8") as f:
-        f.write(html)
-    print("written quiz/history/index.html  (%d chars)" % len(html))
+        f.write(HISTORY_TEMPLATE)
+    print("written quiz/history/index.html  (%d chars)" % len(HISTORY_TEMPLATE))
 
 
 def main():
@@ -2554,7 +2553,6 @@ html.vt #main:not(.layout-swap){animation:none}
 <header>
   <div class="logo">N2</div>
   <div class="brand">历史记录 <small>自动存档 · 错题索引</small><span class="by">by <a href="https://ren.spirgen.com" target="_blank" rel="noopener" title="REN · ren.spirgen.com">REN</a></span></div>
-  __LVSW__
   <div class="spacer"></div>
   <a class="hbtn" href="../index.html">← 模拟考列表</a>
   <button class="hbtn" id="themeBtn">深色</button>
@@ -2563,7 +2561,7 @@ html.vt #main:not(.layout-swap){animation:none}
   <div class="hero">
     <div>
       <h1><i>N2</i>做题历史 · 错题索引</h1>
-      <p>存档只放在 <code>quiz/history</code> 文件夹，不再存浏览器。<b>打开的文件夹</b>里的成绩 JSON（只读，不会修改文件）与<b>手动拖入</b>的 JSON 自动去重合并。考卷页完整交卷时会自动保存一份 JSON 到 <code>quiz/history</code>，回到这里点「重新读取」即可看到；每条记录旁有「删除」按钮。</p>
+      <p>存档只放在 <code>quiz/history</code> 文件夹，不再存浏览器；记录与错题不按级别区分，统一一份。<b>打开的文件夹</b>里的成绩 JSON（只读，不会修改文件）与<b>手动拖入</b>的 JSON 自动去重合并。考卷页完整交卷时会自动保存一份 JSON 到 <code>quiz/history</code>，回到这里点「重新读取」即可看到；每条记录旁有「删除」按钮。</p>
     </div>
   </div>
 
