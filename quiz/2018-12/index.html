@@ -327,7 +327,7 @@ body.review-on #n2bar #wrongBtn{display:inline-block}
 #anModal{display:none;position:fixed;inset:0;z-index:10005;background:rgba(15,17,22,.6);
   align-items:flex-start;justify-content:center;padding:30px 14px}
 #anModal.show{display:flex}
-#anModal .an-card{background:var(--pg-modal-bg);border-radius:18px;max-width:920px;width:100%;
+#anModal .an-card{background:var(--pg-bg);border-radius:18px;max-width:920px;width:100%;
   height:min(900px, calc(100vh - 60px));max-height:calc(100vh - 60px);
   box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}
 #anModal .an-head{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 18px;border-bottom:1px solid var(--pg-modal-line);flex:none}
@@ -2000,19 +2000,26 @@ body.card-drawer #card{top:calc(var(--bar-h) + 12px);max-height:calc(100vh - var
   var anTitleEl = document.getElementById('anTitle');
   var anPending = '';
   // 弹层内的附加样式：统一原站三套配色（词汇 .xv / 阅读 .xr / 听力 .xl）为当前主题的中性色 + 主红；译文不再模糊
-  var AN_EXTRA = '\nhtml,body{background:transparent!important}body{margin:0;padding:12px 16px 18px}' +
+  var AN_EXTRA = '\nhtml,body{background:var(--an-bg)!important;margin:0}' +
+    '\nbody{padding:14px 16px 20px}' +
     '\n.blurcn,.masked{filter:none!important;opacity:1!important;cursor:auto!important}' +
-    '\n:root{--focus:#e60012} html[data-theme="dark"]{--focus:#ff4d5a}' +
-    '\nhtml:not([data-theme="dark"]) .xv,html:not([data-theme="dark"]) .xg,html:not([data-theme="dark"]) .xr .rwrap,html:not([data-theme="dark"]) .xl{' +
-      '--bg:#f3f4f6;--card:#ffffff;--paper:#ffffff;--ink:#1d1d1f;--sub:#5b6069;--line:#e2e2e6;--line2:#ececf0;' +
-      '--accent:#e60012;--accent-soft:#fdecec;--accent2:#e60012;--accent2-soft:#fdecec;' +
-      '--blue:#e60012;--blue-soft:#fdecec;--purple:#e60012;--purple-soft:#fdecec;--amber:#e60012;--amber-soft:#fdecec}' +
-    '\nhtml[data-theme="dark"] .xv,html[data-theme="dark"] .xg,html[data-theme="dark"] .xr .rwrap,html[data-theme="dark"] .xl{' +
-      '--bg:#16171a;--card:#202228;--paper:#202228;--ink:#e9eaee;--sub:#a7acb6;--line:#343842;--line2:#2a2d34;' +
-      '--accent:#ff4d5a;--accent-soft:#3a2326;--accent2:#ff4d5a;--accent2-soft:#3a2326;' +
-      '--blue:#ff4d5a;--blue-soft:#3a2326;--purple:#ff4d5a;--purple-soft:#3a2326;--amber:#ff4d5a;--amber-soft:#3a2326}' +
-    '\n.s-zh{display:block;margin:2px 0 8px;padding:5px 10px 5px 12px;border-left:3px solid var(--accent);' +
-      'color:var(--ink);background:var(--bg);border-radius:6px;font-size:.86em;line-height:1.7;font-family:inherit}';
+    '\n:root{--an-bg:#f3f4f6;--an-card:#ffffff;--an-ink:#1d1d1f;--an-sub:#5b6069;--an-line:#e2e2e6;--an-soft:#fdecec;--an-red:#e60012;--focus:#e60012}' +
+    '\nhtml[data-theme="dark"]{--an-bg:#16171a;--an-card:#202228;--an-ink:#e9eaee;--an-sub:#a7acb6;--an-line:#343842;--an-soft:#3a2326;--an-red:#ff4d5a;--focus:#ff4d5a}' +
+    '\nhtml:not([data-theme="dark"]) .xv,html:not([data-theme="dark"]) .xg,html:not([data-theme="dark"]) .xr .rwrap,html:not([data-theme="dark"]) .xl,' +
+    'html[data-theme="dark"] .xv,html[data-theme="dark"] .xg,html[data-theme="dark"] .xr .rwrap,html[data-theme="dark"] .xl{' +
+      '--bg:var(--an-bg);--card:var(--an-card);--paper:var(--an-card);--ink:var(--an-ink);--sub:var(--an-sub);' +
+      '--line:var(--an-line);--line2:var(--an-line);' +
+      '--accent:var(--an-red);--accent-soft:var(--an-soft);--accent2:var(--an-red);--accent2-soft:var(--an-soft);' +
+      '--blue:var(--an-red);--blue-soft:var(--an-soft);--purple:var(--an-red);--purple-soft:var(--an-soft);' +
+      '--amber:var(--an-red);--amber-soft:var(--an-soft);' +
+      '--warn:var(--an-red);--warn-soft:var(--an-soft);--mark:var(--an-soft);--basis:var(--an-soft);--flyer:var(--an-card);' +
+      '--ok-soft:var(--an-soft);--ng-soft:var(--an-soft);--green-soft:var(--an-soft);--hover:var(--an-card)}' +
+    '\narticle.xq{background:var(--an-card)!important;border:1px solid var(--an-line)!important;border-radius:16px!important;box-shadow:none!important}' +
+    '\narticle.xq :is(div,li,ul,section,p,blockquote,details){background-color:transparent!important}' +
+    '\narticle.xq .chip,article.xq .sig,article.xq .icon,article.xq .ansbadge{background-color:var(--an-soft)!important}' +
+    '\narticle.xq .icon.i-blue,article.xq .icon.i-green{color:var(--an-red)!important}' +
+    '\n.s-zh{display:block;margin:2px 0 8px;padding:5px 10px 5px 12px;border-left:3px solid var(--an-red);' +
+      'color:var(--an-ink);background:var(--an-soft);border-radius:6px;font-size:.86em;line-height:1.7;font-family:inherit}';
   // 弹层内的交互（原站脚本没带过来，这里补上）：阅读「原文 / 対照 / 翻訳」切换 + 原文里点句子显示/收起中文
   var AN_UI_JS = '<script>(function(){' +
     'document.addEventListener("click",function(e){' +
