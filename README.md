@@ -5,6 +5,8 @@
 > **第一次用？点上面红色按钮直接下载 zip → 解压 → 双击 `index.html` 就能开始做卷**（推荐电脑版 Chrome / Edge）。
 > 徽章没显示就点这里：**[下载 v1.3.0 zip](https://github.com/White-REN/n2-quiz/archive/refs/tags/v1.3.0.zip)** ｜ [Release 页面](https://github.com/White-REN/n2-quiz/releases)
 
+<p align="center"><img src="docs/homepage.png" alt="JLPT N2 真题模拟考主页截图" width="900"></p>
+
 把 **2010-07 ～ 2026-07 共 32 回 JLPT N2 历年真题** 打包成一套纯本地、双击即用的模拟考网页：自动计时、自动存档、交卷计分、导出 JSON，还带一个历史记录与错题索引页面（扇形图 + 逐题错题 + 高频错题）。
 
 - **零依赖**：纯静态 HTML / CSS / JS，不需要安装任何东西，不需要联网，不需要启动服务。
@@ -18,7 +20,7 @@
 
 ## 快速开始
 
-1. 下载本仓库（`Code → Download ZIP` 解压，或 `git clone https://github.com/White-REN/n2-quiz.git`；下载包约 740 MB，解压后约 790 MB，主要是听力音频：单题音频 403 MB + 完整音频 324 MB）。
+1. 下载本仓库（`Code → Download ZIP` 解压，或 `git clone https://github.com/White-REN/n2-quiz.git`；下载包约 566 MB（GitHub 归档 zip），解压后约 790 MB，主要是听力音频：单题音频 403 MB + 完整音频 324 MB）。
 2. 双击根目录的 **`index.html`**（用 Chrome / Edge 打开）。
 3. 点 **「开始模拟考」** → 选一套卷（建议先做 `2024年12月`）→ 作答 → 点「交卷 / 暂存」→ 选「交卷」（或「暂存」保存进度稍后继续）。想看统计和错题就点 **「历史记录 · 错题」**。
 
